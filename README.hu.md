@@ -34,11 +34,11 @@ DELIMITER ;
 
 Az `llm()` szövegként adja vissza a kódot, így az eljárás magától nem jön létre. Ha ki szeretnéd próbálni, előbb nézd át a kapott SQL-t, majd külön tesztadatbázisban futtasd. A fenti kód **változtatás nélkül működött** egy hálózatról leválasztott MariaDB 11.8-as példányban.
 
-| Meghívás | Eredmény |
-|---|---:|
-
-| `CALL double_number(-3);` | -6 |
-| `CALL double_number(0);` | 0 |
+~~~sql
+CALL double_number(21);  --  42
+CALL double_number(-3);  --  -6
+CALL double_number(0);   --   0
+~~~
 
 ## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
 

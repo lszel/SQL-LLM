@@ -34,11 +34,11 @@ DELIMITER ;
 
 `llm()` returns the code as text. If you want to try the procedure, review the SQL first and run it in a separate test database. The code above **worked without edits** in a MariaDB 11.8 instance with networking disabled.
 
-| Call | Result |
-|---|---:|
-
-| `CALL double_number(-3);` | -6 |
-| `CALL double_number(0);` | 0 |
+~~~sql
+CALL double_number(21);  --  42
+CALL double_number(-3);  --  -6
+CALL double_number(0);   --   0
+~~~
 
 ## ![](docs/images/stripe.svg) How many customers does the shop have?
 
