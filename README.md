@@ -134,7 +134,7 @@ docker compose up -d --wait
 
 ![Both decoder and workers are healthy after startup](docs/images/step-1.svg)
 
-On the first run, Docker builds the `workers` image and MariaDB sets up the SQL routines and the five shop tables. The `workers` container downloads [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) as a single 1.65 GB file and checks its SHA-256 hash. MariaDB imports the weights, builds the cache and compiles the graph.
+On the first run, Docker builds the `workers` image and MariaDB sets up the SQL routines and fills the `shop` database with sample data from a fictional online store. You can try `ask_db()` on this data. Ask how many customers the store has, for example, and the model writes the query for MariaDB to run. The `workers` container downloads [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) as a single 1.65 GB file and checks its SHA-256 hash. MariaDB imports the weights, builds the cache and compiles the graph.
 
 With `--wait`, Compose waits for all 15 helper connections. To follow the progress, open another terminal and run this command.
 

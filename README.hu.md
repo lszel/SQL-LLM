@@ -134,7 +134,7 @@ docker compose up -d --wait
 
 ![Indítás után a decoder és a workers is üzemkész](docs/images/step-1.svg)
 
-Első indításkor a Docker összeállítja a `workers` konténert, a MariaDB pedig létrehozza az SQL-rutinokat és a bolt tábláit. A `workers` egyben letölti az [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) modellt (1,65 GB), majd ellenőrzi a fájl SHA-256 összegét. A MariaDB beolvassa a súlyokat, felépíti a gyorsítótárat és előfordítja a gráfot.
+Első indításkor a Docker összeállítja a `workers` konténert, a MariaDB pedig létrehozza az SQL-rutinokat, és feltölti a `shop` adatbázist egy képzeletbeli webáruház mintaadataival. Ezeken próbálhatod ki, az `ask_db()` eljárást. Ha például megkérdezed, hány vásárló van, a modell megírja a lekérdezést, a MariaDB pedig lefuttatja. A `workers` egyben letölti az [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) modellt (1,65 GB), majd ellenőrzi a fájl SHA-256 összegét. A MariaDB beolvassa a súlyokat, felépíti a gyorsítótárat és előfordítja a gráfot.
 
 A `--wait` megvárja mind a 15 segédkapcsolatot. Közben egy másik terminálban követheted az előkészítést.
 
