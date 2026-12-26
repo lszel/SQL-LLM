@@ -2,18 +2,18 @@
 
 [English](README.md)
 
-**Egy másfél milliárd paraméteres nyelvi modell natívan, SQL-ben, a MariaDB-n belül.**
+**Megkértem a MariaDB-t, hogy írjon magának egy tárolt eljárást. Aztán megkértem, hogy futtassa is le. A válasz 42 volt.**
 
-Amikor kiadom a `SELECT llm('…');` parancsot, a szöveg tokenekre bontásától a mátrixműveleteken és az attention mechanizmuson át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs modellszerver. Csak tiszta, natív SQL.
+A mutatványhoz egy másfél milliárd paraméteres nyelvi modellt futtatok **natívan, SQL-ben, a MariaDB-n belül**. A szöveg tokenekre bontásától az attention mechanizmuson át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs külön modellszerver.
 
-Három kérdést tettem fel magamnak.<br>
+Az egész három kérdéssel kezdődött.<br>
 Mi lenne, ha egy adatbázisban nyelvi modellt futtatnék?<br>
 Mi lenne, ha ezzel a modellel SQL-t íratnék?<br>
 **És mi lenne, ha az adatbázis így saját magát is átírhatná?**
 
-Fogd meg a söröm!
+A `SELECT llm(...)` még csak megmutatta, milyen kódot írna a modell. Aztán megírtam a `run_prompt()` eljárást, hogy a MariaDB kérdés nélkül végre is hajtsa, amit a modell kitalál. A hetvenes évek sci-fijeiben nagyjából itt szólal meg az első sziréna.
 
-Először csak azt kértem a modelltől, hogy írjon egy tárolt eljárást. Aztán eszembe jutott, hogy az SQL-t épp egy adatbázisban olvasom. Minek másolgassam vissza? Így született a `run_prompt()`.
+Fogd meg a söröm!
 
 ## ![](docs/images/stripe.svg) A demó SQL-parancsai
 

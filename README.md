@@ -2,18 +2,18 @@
 
 [Magyarul 🇭🇺](README.hu.md)
 
-**A language model with 1.5 billion parameters running natively in SQL, right inside MariaDB.**
+**I asked MariaDB to write itself a stored procedure. Then I asked it to run it. The answer was 42.**
 
-When I run `SELECT llm('…');`, SQL routines handle everything from tokenizing the text and multiplying matrices to computing attention weights and picking the next token. No GPU, no Python, no model server. Just plain SQL.
+I’m running a language model with 1.5 billion parameters **natively in SQL, right inside MariaDB**. SQL routines handle everything from tokenization and attention to picking the next token. No GPU, no Python, no separate model server.
 
-I asked myself three questions.<br>
+It started with three questions.<br>
 What if I ran a language model inside a database?<br>
-What if I asked that model to write SQL?<br>
+What if I asked it to write SQL?<br>
 **And what if the database could use that SQL to rewrite itself?**
 
-Hold my beer.
+With `SELECT llm(...)`, I could see the code the model would write. Then I wrote `run_prompt()` so MariaDB would execute whatever the model came up with, no questions asked. In a 1970s sci-fi movie, this is about when the first siren goes off.
 
-At first I just asked the model to write a stored procedure. Then I realized I was reading the SQL in the very database that could run it. Why was I copying and pasting it back in? That’s how I ended up writing `run_prompt()`.
+Hold my beer.
 
 ## ![](docs/images/stripe.svg) SQL command reference
 
