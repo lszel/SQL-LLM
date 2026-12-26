@@ -17,6 +17,8 @@ A `SELECT llm(...)` még csak megmutatta, milyen kódot írna a modell. Aztán m
 
 ## ![](docs/images/stripe.svg) A demó SQL-parancsai
 
+A demó két adatbázist hoz létre a MariaDB-ben. A `gguf` tárolja a nyelvi modellt és a futtatásához szükséges SQL-rutinokat. A `shop` egy képzeletbeli webáruház mintaadatbázisa. Ezen próbálhatod ki, hogyan lesz egy hétköznapi kérdésből SQL-lekérdezés és abból konkrét válasz. Saját adatokat nem kell betöltened.
+
 Az `…` helyére írd a kérésedet. Az `@` jellel kezdődő változók csak az adott kapcsolatban élnek.
 
 | Parancs | Hívja a modellt? | Mit csinál? |
@@ -27,13 +29,13 @@ Az `…` helyére írd a kérésedet. Az `@` jellel kezdődő változók csak az
 | `CALL run_generated(@sql);` | Nem | **Végrehajtja** az elmentett SQL-t újragenerálás nélkül. |
 | `CALL run_prompt('…');` | Igen | **Azonnal végrehajtja** az újonnan generált SQL-t. |
 | `SELECT @llm_last_sql;` | Nem | Megmutatja a legutóbbi `run_prompt()` nyers modellválaszát. |
-| `SELECT shop.db_schema();` | Nem | A bolt tábláit és oszlopait mutatja. |
-| `SELECT sql_prompt('…');` | Nem | Megmutatja a kérdést a hozzáadott bolti sémával együtt. |
-| `CALL generate_sql('…', @query);` | Igen | A bolti lekérdezést az `@query` változóba írja. A `SELECT @query;` megmutatja. |
-| `CALL shop.run_select(@query);` | Nem | Ellenőrzi és lefuttatja az engedélyezett bolti `SELECT`-et. |
-| `CALL ask_db('…');` | Igen | Megmutatja a generált SQL-t, majd a jóváhagyott bolti lekérdezés eredményét. |
+| `SELECT shop.db_schema();` | Nem | Megmutatja a `shop` adatbázis tábláit és oszlopait. |
+| `SELECT sql_prompt('…');` | Nem | Megmutatja, hogyan egészül ki a kérdésed a tábla- és oszlopnevekkel. |
+| `CALL generate_sql('…', @query);` | Igen | Az `@query` változóba menti a generált lekérdezést. A `SELECT @query;` megmutatja. |
+| `CALL shop.run_select(@query);` | Nem | Ellenőrzi a lekérdezést, és ha engedélyezett, lefuttatja a `shop` adatbázisban. |
+| `CALL ask_db('…');` | Igen | Kiírja a generált SQL-t, majd sikeres ellenőrzés után a lekérdezés eredményét. |
 
-**A `run_prompt()` és a `run_generated()` a te jogosultságaiddal futtatja az SQL-t.** A bolti `SELECT`-szűrő csak az `ask_db()` és a `shop.run_select()` hívásaira vonatkozik.
+**A `run_prompt()` és a `run_generated()` a te jogosultságaiddal futtatja az SQL-t.** A `SELECT` utasításokra vonatkozó biztonsági korlátozások kizárólag az `ask_db()` és a `shop.run_select()` eljárásokra érvényesek.
 
 ## ![](docs/images/stripe.svg) Egy mondatból tárolt eljárás
 
@@ -170,7 +172,9 @@ SOURCE /project/tests/run-prompt.sql
 
 ## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
 
-A boltban öt tábla van, a vásárlók kitaláltak, a bevétel sajnos szintén. Ha a bolt adatairól kérdezel, használd az `ask_db()` eljárást. Ez a tábla- és oszlopneveket is megadja a modellnek, megmutatja a generált SQL-t, majd a `shop.run_select()` ellenőrzése után lefuttatja. A `SELECT` eredménye szerint a boltnak **7 ügyfele van**.
+A [webáruház mintaadatait](sql/08-shop.sql) a demó az első indításkor tölti be. Az öt táblában vásárlók (`customers`), termékkategóriák (`categories`), termékek (`products`), rendelések (`orders`) és rendelési tételek (`order_items`) szerepelnek. A vásárlók kitaláltak, a bevétel sajnos szintén.
+
+Kérdezd meg az `ask_db()` eljárással, hány vásárló szerepel a `customers` táblában. A modell megkapja a tábla- és oszlopneveket, majd megírja az SQL-t. A `shop.run_select()` ellenőrzi és lefuttatja a lekérdezést. Az eredmény **7 ügyfél**.
 
 ~~~sql
 CALL ask_db('How many customers are there?');
@@ -186,7 +190,7 @@ COUNT(*)
 
 ![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
 
-A következő tesztek a bolt olvasási korlátait és a modell válaszát ellenőrzik. Ezek a korlátok a `run_prompt()` hívásaira nem vonatkoznak.
+A következő tesztek az olvasási jogosultságokat és a modell válaszát ellenőrzik.
 
 ~~~sql
 SELECT shop.db_schema();
@@ -212,7 +216,7 @@ SELECT @query;
 SELECT COUNT(*) FROM orders
 ~~~
 
-Nézd át a kapott SQL-t, majd futtasd a bolt olvasói jogosultságaival.
+Nézd át a kapott SQL-t, majd futtasd a `shop.run_select()` eljárással.
 
 ~~~sql
 CALL shop.run_select(@query);
@@ -275,7 +279,7 @@ A [run_prompt()](sql/run-prompt.sql) az `llm()` válaszát az `@llm_last_sql` v�
 
 ### A bolt maradjon képzeletbeli
 
-A `neural` fejlesztői fiók kezeli a modell adatbázisát. Az [ask_db()](sql/ask.sql) a kérdés mellé a tábla- és oszlopneveket adja át a modellnek, a táblák sorait kihagyja. A bolti kérdés legfeljebb 500 karakter, a generált SQL legfeljebb 128 token lehet.
+A `neural` fejlesztői fiók kezeli a modell adatbázisát. Az [ask_db()](sql/ask.sql) a kérdés mellé a tábla- és oszlopneveket adja át a modellnek, a táblák sorait kihagyja. Az `ask_db()` bemenete legfeljebb 500 karakter, a generált SQL legfeljebb 128 token lehet.
 
 A modellt SQLite-ra tanították. Néha a MariaDB visszadobja az SQL-t. A trükkösebb eset az, amikor szó nélkül lefuttatja, és választ kapsz egy egészen más kérdésre.
 

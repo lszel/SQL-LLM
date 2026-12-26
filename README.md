@@ -17,6 +17,8 @@ With `SELECT llm(...)`, I could see the code the model would write. Then I wrote
 
 ## ![](docs/images/stripe.svg) SQL command reference
 
+The demo creates two databases in MariaDB. `gguf` holds the language model and the SQL routines that run it. `shop` is a sample database for a fictional online store. You can ask questions about its customers and orders, see the SQL the model writes and check the results without importing any data of your own.
+
 Replace `…` with your prompt. Variables starting with `@` belong to the current session.
 
 | Command | Calls the model? | What it does |
@@ -27,13 +29,13 @@ Replace `…` with your prompt. Variables starting with `@` belong to the curren
 | `CALL run_generated(@sql);` | No | **Executes** the saved SQL without regenerating it. |
 | `CALL run_prompt('…');` | Yes | **Immediately executes** the newly generated SQL. |
 | `SELECT @llm_last_sql;` | No | Shows the raw model output from the last `run_prompt()` call. |
-| `SELECT shop.db_schema();` | No | Lists the shop tables and columns. |
-| `SELECT sql_prompt('…');` | No | Shows the question with the shop schema attached. |
-| `CALL generate_sql('…', @query);` | Yes | Saves the shop query. Inspect it with `SELECT @query;`. |
-| `CALL shop.run_select(@query);` | No | Checks the shop query and runs it if allowed. |
-| `CALL ask_db('…');` | Yes | Shows the generated SQL, then the results if the shop query passes validation. |
+| `SELECT shop.db_schema();` | No | Lists tables and columns in `shop`. |
+| `SELECT sql_prompt('…');` | No | Shows your question with the table and column names added. |
+| `CALL generate_sql('…', @query);` | Yes | Saves the generated query in `@query`. Inspect it with `SELECT @query;`. |
+| `CALL shop.run_select(@query);` | No | Checks the query and runs it against `shop` if allowed. |
+| `CALL ask_db('…');` | Yes | Shows the generated SQL, then the results if the query passes validation. |
 
-**Both `run_prompt()` and `run_generated()` execute SQL with your privileges.** Only `ask_db()` and `shop.run_select()` apply the shop’s `SELECT` filter.
+**`run_prompt()` and `run_generated()` execute SQL with your privileges.** Only `ask_db()` and `shop.run_select()` restrict execution to a limited set of `SELECT` queries.
 
 ## ![](docs/images/stripe.svg) From a sentence to a stored procedure
 
@@ -170,7 +172,9 @@ SOURCE /project/tests/run-prompt.sql
 
 ## ![](docs/images/stripe.svg) How many customers does the shop have?
 
-The shop has five tables, fictional customers and, sadly, fictional revenue. For questions about the shop, use `ask_db()`. It gives the model the table and column names, shows you the generated SQL and passes it to `shop.run_select()` for validation and execution. The `SELECT` counted **7 customers**.
+The demo loads the [sample store data](sql/08-shop.sql) on first startup. The five tables hold customers (`customers`), product categories (`categories`), products (`products`), orders (`orders`) and line items (`order_items`). The customers are fictional. Sadly, so is the revenue.
+
+Use `ask_db()` to ask how many customers are in the `customers` table. The model receives the table and column names and writes the SQL. `shop.run_select()` checks and runs the query. The result is **7 customers**.
 
 ~~~sql
 CALL ask_db('How many customers are there?');
