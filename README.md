@@ -74,31 +74,6 @@ CALL double_number(0);
 
 ![MariaDB output](docs/images/terminal-double-number.svg)
 
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-
-+-------+
-| 2 * n |
-+-------+
-|    -6 |
-+-------+
-
-+-------+
-| 2 * n |
-+-------+
-|     0 |
-+-------+
-~~~
-
-</details>
-
 If you’d still like 1.5 billion parameters to weigh in on twice 21, ask the model to write the call as well.
 
 ~~~sql
@@ -109,25 +84,6 @@ SELECT @llm_last_sql;
 If the model writes `CALL double_number(21);`, the first result is `42` and the second is the SQL itself. The procedure stays in the database.
 
 ![MariaDB output](docs/images/terminal-prompt-call.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-
-+-------------------------+
-| @llm_last_sql           |
-+-------------------------+
-| CALL double_number(21); |
-+-------------------------+
-~~~
-
-</details>
 
 ### When you’re done with the procedure
 
@@ -143,19 +99,6 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
 ~~~
 
 ![MariaDB output](docs/images/terminal-remaining.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+-----------+
-| remaining |
-+-----------+
-|         0 |
-+-----------+
-~~~
-
-</details>
 
 ### If you’d rather read the SQL first
 
@@ -174,19 +117,6 @@ CALL double_number(21);
 ~~~
 
 ![MariaDB output](docs/images/terminal-double-21.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-~~~
-
-</details>
 
 ## ![](docs/images/stripe.svg) Try it locally
 
@@ -244,19 +174,6 @@ SELECT status FROM gg_model;
 
 ![MariaDB output](docs/images/terminal-ready.svg)
 
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+--------+
-| status |
-+--------+
-| ready  |
-+--------+
-~~~
-
-</details>
-
 To test execution without the model, run the script below. It creates a uniquely named procedure, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`. It leaves `double_number` alone.
 
 ~~~sql
@@ -264,31 +181,6 @@ SOURCE /project/tests/run-prompt.sql
 ~~~
 
 ![MariaDB output](docs/images/terminal-execution-test.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+--------+
-| result |
-+--------+
-|     42 |
-+--------+
-
-+--------+
-| result |
-+--------+
-|     -6 |
-+--------+
-
-+-----------+
-| remaining |
-+-----------+
-|         0 |
-+-----------+
-~~~
-
-</details>
 
 ## ![](docs/images/stripe.svg) How many customers does the shop have?
 
@@ -301,25 +193,6 @@ CALL ask_db('How many customers are there?');
 ~~~
 
 ![MariaDB output](docs/images/terminal-ask-db.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+--------------------------------+
-| generated_sql                  |
-+--------------------------------+
-| SELECT COUNT(*) FROM customers |
-+--------------------------------+
-
-+----------+
-| COUNT(*) |
-+----------+
-|        7 |
-+----------+
-~~~
-
-</details>
 
 ![How a question becomes a checked SELECT and a result](docs/images/flow-en.svg)
 
@@ -346,19 +219,6 @@ SELECT @query;
 
 ![MariaDB output](docs/images/terminal-orders-query.svg)
 
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+-----------------------------+
-| @query                      |
-+-----------------------------+
-| SELECT COUNT(*) FROM orders |
-+-----------------------------+
-~~~
-
-</details>
-
 Review the generated SQL, then run it through the shop’s read-only procedure.
 
 ~~~sql
@@ -366,19 +226,6 @@ CALL shop.run_select(@query);
 ~~~
 
 ![MariaDB output](docs/images/terminal-orders-count.svg)
-
-<details>
-<summary>Copyable text</summary>
-
-~~~text
-+----------+
-| COUNT(*) |
-+----------+
-|        7 |
-+----------+
-~~~
-
-</details>
 
 Seven again. Bela ordered twice and Gabi never ordered. If you only check the number, the model can count the wrong table and still get full marks.
 

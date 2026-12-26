@@ -74,31 +74,6 @@ CALL double_number(0);
 
 ![MariaDB-kimenet](docs/images/terminal-double-number.svg)
 
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-
-+-------+
-| 2 * n |
-+-------+
-|    -6 |
-+-------+
-
-+-------+
-| 2 * n |
-+-------+
-|     0 |
-+-------+
-~~~
-
-</details>
-
 Ha ragaszkodsz hozzá, hogy a 21 megduplázásához másfél milliárd paraméter is hozzászóljon, a hívást is megírathatod a modellel.
 
 ~~~sql
@@ -109,25 +84,6 @@ SELECT @llm_last_sql;
 Ha a modell a `CALL double_number(21);` utasítást írja, az első eredmény a `42`, a második maga az SQL. A hívás után az eljárás megmarad.
 
 ![MariaDB-kimenet](docs/images/terminal-prompt-call.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-
-+-------------------------+
-| @llm_last_sql           |
-+-------------------------+
-| CALL double_number(21); |
-+-------------------------+
-~~~
-
-</details>
 
 ### Ha már nincs rá szükséged
 
@@ -143,19 +99,6 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
 ~~~
 
 ![MariaDB-kimenet](docs/images/terminal-remaining.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+-----------+
-| remaining |
-+-----------+
-|         0 |
-+-----------+
-~~~
-
-</details>
 
 ### Ha előbb megnéznéd, mire készül
 
@@ -174,19 +117,6 @@ CALL double_number(21);
 ~~~
 
 ![MariaDB-kimenet](docs/images/terminal-double-21.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+-------+
-| 2 * n |
-+-------+
-|    42 |
-+-------+
-~~~
-
-</details>
 
 ## ![](docs/images/stripe.svg) Így próbálhatod ki
 
@@ -244,19 +174,6 @@ SELECT status FROM gg_model;
 
 ![MariaDB-kimenet](docs/images/terminal-ready.svg)
 
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+--------+
-| status |
-+--------+
-| ready  |
-+--------+
-~~~
-
-</details>
-
 A végrehajtót a modell nélkül is tesztelheted. A teszt saját, egyedi nevű eljárást hoz létre, kétszer meghívja és törli. A várt eredmények `42`, `-6` és `remaining = 0`. A `double_number` eljárást érintetlenül hagyja.
 
 ~~~sql
@@ -264,31 +181,6 @@ SOURCE /project/tests/run-prompt.sql
 ~~~
 
 ![MariaDB-kimenet](docs/images/terminal-execution-test.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+--------+
-| result |
-+--------+
-|     42 |
-+--------+
-
-+--------+
-| result |
-+--------+
-|     -6 |
-+--------+
-
-+-----------+
-| remaining |
-+-----------+
-|         0 |
-+-----------+
-~~~
-
-</details>
 
 ## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
 
@@ -301,25 +193,6 @@ CALL ask_db('How many customers are there?');
 ~~~
 
 ![MariaDB-kimenet](docs/images/terminal-ask-db.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+--------------------------------+
-| generated_sql                  |
-+--------------------------------+
-| SELECT COUNT(*) FROM customers |
-+--------------------------------+
-
-+----------+
-| COUNT(*) |
-+----------+
-|        7 |
-+----------+
-~~~
-
-</details>
 
 ![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
 
@@ -346,19 +219,6 @@ SELECT @query;
 
 ![MariaDB-kimenet](docs/images/terminal-orders-query.svg)
 
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+-----------------------------+
-| @query                      |
-+-----------------------------+
-| SELECT COUNT(*) FROM orders |
-+-----------------------------+
-~~~
-
-</details>
-
 Nézd át a kapott SQL-t, majd futtasd a `shop.run_select()` eljárással.
 
 ~~~sql
@@ -366,19 +226,6 @@ CALL shop.run_select(@query);
 ~~~
 
 ![MariaDB-kimenet](docs/images/terminal-orders-count.svg)
-
-<details>
-<summary>Másolható szöveg</summary>
-
-~~~text
-+----------+
-| COUNT(*) |
-+----------+
-|        7 |
-+----------+
-~~~
-
-</details>
 
 Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha csak a számot ellenőrzöd, a modell a rossz táblát megszámolva is átmehet a vizsgán.
 
