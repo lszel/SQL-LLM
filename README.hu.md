@@ -13,54 +13,22 @@ Mi lenne, ha ezzel a modellel SQL-t íratnék?<br>
 
 Fogd meg a söröm!
 
-A `SELECT llm(...)` hívással megkapom a kódot. A `CALL run_prompt(...)` hívással rá is bízom a MariaDB-re, hogy azonnal futtassa le, amit a modell írt. Így egy kérésből valódi tárolt eljárás születhet, amit később újra meghívhatok. A plakáton látható mérnök valószínűleg itt kezdett aggódni.
+Először csak azt kértem a modelltől, hogy írjon egy tárolt eljárást. Aztán eszembe jutott, hogy az SQL-t épp egy adatbázisban olvasom. Minek másolgassam vissza? Így született a `run_prompt()`.
 
-## ![](docs/images/stripe.svg) Három kérés, egy tárolt eljárás
+## ![](docs/images/stripe.svg) Egy mondatból tárolt eljárás
 
-**Csak elkülönített, eldobható adatbázisban próbáld ki.** A `run_prompt()` jóváhagyás és műveleti szűrő nélkül, a hívó jogosultságaival futtatja a modell válaszát. Egy félreértett kérés adatvesztést okozhat. Ha előbb át szeretnéd nézni a kódot, használd a `SELECT llm(...)` hívást. A `run_prompt()` új választ generál, így a már ellenőrzött SQL-t inkább közvetlenül futtasd.
+A `SELECT llm(...)` visszaadja a kódot. A `CALL run_prompt(...)` azonnal végre is hajtja. Az alábbi példában a modell írja meg a `double_number` eljárást, a MariaDB pedig létrehozza. Utána egész számokat duplázhatsz vele anélkül, hogy újra megkérdeznéd a modellt.
 
-Először kérd meg a modellt, hogy írjon egy eljárást, amely összeadja a 17-et és a 25-öt. Sikeres létrehozáskor az eljárás az adatbázisban marad. A 42-re még várni kell.
+> **Csak elkülönített, eldobható demóadatbázisban próbáld ki.** A `run_prompt()` jóváhagyás és szűrés nélkül futtatja a modell SQL-jét a te jogosultságaiddal. Egy téves utasítás adatot törölhet.
 
-~~~sql
-CALL run_prompt('Write a MariaDB stored procedure named add_numbers with no parameters that returns the sum of 17 and 25 using SELECT.');
-~~~
-
-Most kérd az eljárás meghívását. Ezt akár egy új kapcsolatban is megteheted.
+A demó indítása után a MariaDB parancssorában add ki ezt a két utasítást. A második megmutatja, mit írt a modell az előző hívásnál.
 
 ~~~sql
-CALL run_prompt('Call the stored procedure add_numbers with no arguments. Return only the CALL statement.');
-~~~
-
-~~~text
-result
-42
-~~~
-
-A tesztben a modell a `CALL add_numbers();` utasítást írta. A **42** már a tárolt eljárás eredménye. Ha mostantól csak az összegre vagy kíváncsi, az eljárást közvetlenül is meghívhatod. A másfél milliárd paraméter közben kávézhat.
-
-Az utolsó modellválaszt ugyanabban a kapcsolatban így nézheted meg.
-
-~~~sql
+CALL run_prompt('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
 SELECT @llm_last_sql;
 ~~~
 
-**Csak akkor futtasd a következő példát, ha már nincs szükséged az eljárásra.** A demó nem törli automatikusan.
-
-~~~sql
-CALL run_prompt('Drop the stored procedure add_numbers. Return only the DROP PROCEDURE statement.');
-~~~
-
-A modell minden alkalommal maga írja az SQL-t, így a név és a művelet is eltérhet a kérttől. A [run_generated()](sql/run-prompt.sql) eltávolítja az esetleges Markdown-kódkeretet és a kliensnek szóló `DELIMITER` sorokat. A MariaDB ezután az `EXECUTE IMMEDIATE` utasítással egyetlen teljes SQL-utasítást hajt végre. Egy `BEGIN … END` blokkot tartalmazó `CREATE PROCEDURE` is egy utasításnak számít.
-
-## ![](docs/images/stripe.svg) Ha előbb csak a kódot néznéd meg
-
-Ha csak a 21 kétszeresére vagy kíváncsi, elég egy `SELECT 21 * 2;`. Ha viszont van kéznél másfél milliárd paramétered, kérd meg a modellt, hogy írjon rá egy tárolt eljárást.
-
-~~~sql
-SELECT llm('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
-~~~
-
-A tesztben a modell elsőre ezt írta.
+A korábbi tesztben a modell erre a kérésre az alábbi kódot adta. A válasz futásonként eltérhet. Ha a `run_prompt()` sikeresen létrehozta az eljárást, ezt a blokkot már ne futtasd le újra.
 
 ~~~sql
 DELIMITER //
@@ -71,31 +39,54 @@ END; //
 DELIMITER ;
 ~~~
 
-Az `llm()` szövegként adja vissza a kódot, így az eljárás magától nem jön létre. Ha ki szeretnéd próbálni, előbb nézd át a kapott SQL-t, majd külön tesztadatbázisban futtasd. A fenti kód **változtatás nélkül működött** egy hálózatról leválasztott MariaDB 11.8-as példányban.
+### A modell megírta. Most már a MariaDB számol.
+
+A `SHOW CREATE` az adatbázisban tárolt definíciót mutatja. Próbáld ki a hívásokat akár egy új kapcsolatból is.
 
 ~~~sql
+SHOW CREATE PROCEDURE double_number;
 CALL double_number(21);  --  42
 CALL double_number(-3);  --  -6
 CALL double_number(0);   --   0
 ~~~
 
-## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
-
-A demóboltban öt tábla van, a bevétel pedig sajnos éppolyan képzeletbeli, mint a vásárlók. Az `ask_db()` először megmutatja a modell által írt SQL-t. Ha a lekérdezés átmegy az ellenőrzésen, a `shop.run_select()` le is futtatja. A `SELECT` eredménye szerint a boltnak **7 ügyfele van**.
+Ha ragaszkodsz hozzá, hogy a 21 megduplázásához másfél milliárd paraméter is hozzászóljon, a hívást is megírathatod a modellel.
 
 ~~~sql
-CALL ask_db('How many customers are there?');
+CALL run_prompt('Call the stored procedure double_number with the integer 21. Return only the CALL statement.');
+SELECT @llm_last_sql;
 ~~~
 
-~~~text
-generated_sql
-SELECT COUNT(*) FROM customers
+Ha a modell a `CALL double_number(21);` utasítást írja, az első eredmény a `42`, a második maga az SQL. A hívás után az eljárás megmarad.
 
-COUNT(*)
-7
+### Ha már nincs rá szükséged
+
+A törlés külön kérés. A végén ellenőrizd a MariaDB katalógusában, hogy a `double_number` valóban eltűnt-e. Sikeres törlés után a `remaining` értéke `0`.
+
+~~~sql
+CALL run_prompt('Drop the stored procedure double_number. Return only the DROP PROCEDURE statement.');
+SELECT @llm_last_sql;
+SELECT COUNT(*) AS remaining
+FROM information_schema.routines
+WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
+  AND routine_name = 'double_number';
 ~~~
 
-![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
+### Ha előbb megnéznéd, mire készül
+
+Mentsd a választ egy változóba. Így pontosan azt a szöveget futtathatod, amit átnéztél. A `run_prompt()` minden híváskor új választ kérne, még akkor is, ha betűre ugyanazt írod be.
+
+~~~sql
+SET @sql = llm('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
+SELECT @sql;
+~~~
+
+Csak akkor folytasd ugyanabban a kapcsolatban, ha a kód rendben van, és a `double_number` még nem létezik.
+
+~~~sql
+CALL run_generated(@sql);
+CALL double_number(21);
+~~~
 
 ## ![](docs/images/stripe.svg) Így próbálhatod ki
 
@@ -135,13 +126,37 @@ A segédkapcsolatok 40 perc után leállnak. Utána a `docker compose up -d --wa
 
 ### 3. Próbáld ki a modellt
 
-A MariaDB parancssorában futtasd a `SELECT status FROM gg_model;` lekérdezést. Ha `ready` a válasz, kipróbálhatod a fenti példákat. A végrehajtót modellhívás nélkül is ellenőrizheted. A teszt létrehoz egy saját eljárást, kétszer meghívja, majd törli. A várt eredmények `42`, `-6` és `remaining = 0`.
+Ellenőrizd a modell állapotát. Ha `ready` a válasz, próbáld ki a `double_number` példát. Ha már létezik ilyen eljárás, kezdd a `SHOW CREATE PROCEDURE double_number;` paranccsal.
+
+~~~sql
+SELECT status FROM gg_model;
+~~~
+
+A végrehajtót a modell nélkül is tesztelheted. A teszt saját, egyedi nevű eljárást hoz létre, kétszer meghívja és törli. A várt eredmények `42`, `-6` és `remaining = 0`. A `double_number` eljárást érintetlenül hagyja.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
 ~~~
 
-A bolti demó külön útvonalat használ. Az `ask_db()` csak ellenőrzött `SELECT` utasítást enged át. A `run_prompt()` hívásaira ez a korlátozás nem vonatkozik.
+## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
+
+A boltban öt tábla van, a vásárlók kitaláltak, a bevétel sajnos szintén. Ha a bolt adatairól kérdezel, használd az `ask_db()` eljárást. Ez a tábla- és oszlopneveket is megadja a modellnek, megmutatja a generált SQL-t, majd a `shop.run_select()` ellenőrzése után lefuttatja. A `SELECT` eredménye szerint a boltnak **7 ügyfele van**.
+
+~~~sql
+CALL ask_db('How many customers are there?');
+~~~
+
+~~~text
+generated_sql
+SELECT COUNT(*) FROM customers
+
+COUNT(*)
+7
+~~~
+
+![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
+
+A következő tesztek a bolt olvasási korlátait és a modell válaszát ellenőrzik. Ezek a korlátok a `run_prompt()` hívásaira nem vonatkoznak.
 
 ~~~sql
 SELECT shop.db_schema();
@@ -225,6 +240,8 @@ A `workers` konténer letölti a modellt és megnyitja a segédkapcsolatokat. Az
 Az [importáló](sql/07-import.sql) ellenőrzi a fájldarabokat, a [GGUF-olvasó](sql/01-gguf.sql) feldolgozza a metaadatokat. A [gráf](sql/02-graph.sql) műveleteit a `gg_op`, a függőségeket a `gg_link` tábla tárolja. Az [előkészített súlyok](sql/03-cache.sql) InnoDB-táblákba kerülnek.
 
 A [tokenizáló](sql/04-tokenizer.sql) tokenekre bontja a kérdést. A [gráfvégrehajtó](sql/06-executor.sql) a [transzformer](sql/05-transformer.sql) műveleteit a függőségek sorrendjében futtatja. Amint minden szükséges bemenet elkészült, a független műveletek párhuzamosan indulhatnak. A válasz tokenenként áll össze.
+
+A [run_prompt()](sql/run-prompt.sql) az `llm()` válaszát az `@llm_last_sql` változóban tárolja, majd átadja a `run_generated()` eljárásnak. Ez eltávolítja az esetleges Markdown-kódkeretet és a kliensnek szóló `DELIMITER` sorokat. Az `EXECUTE IMMEDIATE` egyetlen teljes SQL-utasítást fogad. A `BEGIN … END` blokkot tartalmazó `CREATE PROCEDURE` is egy utasításnak számít.
 
 ### A bolt maradjon képzeletbeli
 

@@ -13,54 +13,22 @@ What if I asked that model to write SQL?<br>
 
 Hold my beer.
 
-With `SELECT llm(...)`, I get the code back. With `CALL run_prompt(...)`, I let MariaDB run whatever SQL the model writes, right away. One prompt can leave me with a real stored procedure I can call again tomorrow. I think this is where the engineer on the poster started to worry.
+At first I just asked the model to write a stored procedure. Then I realized I was reading the SQL in the very database that could run it. Why was I copying and pasting it back in? That’s how I ended up writing `run_prompt()`.
 
-## ![](docs/images/stripe.svg) Three prompts, one stored procedure
+## ![](docs/images/stripe.svg) From a sentence to a stored procedure
 
-**Use an isolated, disposable database.** `run_prompt()` runs the model’s SQL with your privileges, without approval or an operation filter. A misunderstood request can delete data. To review the code first, use `SELECT llm(...)` and run the reviewed SQL yourself. Calling `run_prompt()` would generate a fresh answer.
+`SELECT llm(...)` gives you the code. `CALL run_prompt(...)` runs it immediately. In this example the model writes `double_number` and MariaDB creates it. From then on, you can double any integer without asking the model again.
 
-First, ask the model to write a procedure that adds 17 and 25. Once created, the procedure stays in the database. You’ll have to wait a little longer for 42.
+> **Only try this in an isolated, disposable database.** `run_prompt()` executes the model’s SQL with your privileges, without filtering or asking for approval. A wrong answer can delete data.
 
-~~~sql
-CALL run_prompt('Write a MariaDB stored procedure named add_numbers with no parameters that returns the sum of 17 and 25 using SELECT.');
-~~~
-
-Now ask the model to call the procedure. You can even do this in a new session.
+Once the demo is running, enter these two statements at the MariaDB prompt. The second shows what the model wrote on the previous call.
 
 ~~~sql
-CALL run_prompt('Call the stored procedure add_numbers with no arguments. Return only the CALL statement.');
-~~~
-
-~~~text
-result
-42
-~~~
-
-In the test, the model wrote `CALL add_numbers();`. The stored procedure returned **42**. Next time you want the sum, you can call the procedure directly. All 1.5 billion parameters can take a coffee break.
-
-To inspect the last model response, run this in the same session.
-
-~~~sql
+CALL run_prompt('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
 SELECT @llm_last_sql;
 ~~~
 
-**Run the next example only when you’re done with the procedure.** The demo never drops it automatically.
-
-~~~sql
-CALL run_prompt('Drop the stored procedure add_numbers. Return only the DROP PROCEDURE statement.');
-~~~
-
-The model writes the SQL on each call, so it can get the name or even the operation wrong. [run_generated()](sql/run-prompt.sql) strips optional Markdown fences and client-side `DELIMITER` lines. MariaDB then runs one complete statement with `EXECUTE IMMEDIATE`. A `CREATE PROCEDURE` with a `BEGIN … END` body counts as one statement.
-
-## ![](docs/images/stripe.svg) If you want to see the code first
-
-If all you need is twice 21, `SELECT 21 * 2;` will do. But if you happen to have 1.5 billion parameters lying around, ask the model to write a stored procedure.
-
-~~~sql
-SELECT llm('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
-~~~
-
-Here’s what the model wrote on its first try.
+This is what the model wrote in an earlier test. Your output may differ. If `run_prompt()` already created the procedure, skip running this block.
 
 ~~~sql
 DELIMITER //
@@ -71,31 +39,54 @@ END; //
 DELIMITER ;
 ~~~
 
-`llm()` returns the code as text. If you want to try the procedure, review the SQL first and run it in a separate test database. The code above **worked without edits** in a MariaDB 11.8 instance with networking disabled.
+### The model wrote it. Now MariaDB does the math.
+
+`SHOW CREATE` displays the definition stored in the database. You can try these calls from a new connection, too.
 
 ~~~sql
+SHOW CREATE PROCEDURE double_number;
 CALL double_number(21);  --  42
 CALL double_number(-3);  --  -6
 CALL double_number(0);   --   0
 ~~~
 
-## ![](docs/images/stripe.svg) How many customers does the shop have?
-
-The demo shop has five tables and, sadly, its revenue is just as fictional as its customers. `ask_db()` shows you the SQL the model wrote. If the query passes the checks, `shop.run_select()` runs it with read-only access to the shop. The `SELECT` counted **7 customers**.
+If you’d still like 1.5 billion parameters to weigh in on twice 21, ask the model to write the call as well.
 
 ~~~sql
-CALL ask_db('How many customers are there?');
+CALL run_prompt('Call the stored procedure double_number with the integer 21. Return only the CALL statement.');
+SELECT @llm_last_sql;
 ~~~
 
-~~~text
-generated_sql
-SELECT COUNT(*) FROM customers
+If the model writes `CALL double_number(21);`, the first result is `42` and the second is the SQL itself. The procedure stays in the database.
 
-COUNT(*)
-7
+### When you’re done with the procedure
+
+Dropping the procedure takes a separate request. Check the MariaDB catalog afterwards. If `double_number` is gone, `remaining` will be `0`.
+
+~~~sql
+CALL run_prompt('Drop the stored procedure double_number. Return only the DROP PROCEDURE statement.');
+SELECT @llm_last_sql;
+SELECT COUNT(*) AS remaining
+FROM information_schema.routines
+WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
+  AND routine_name = 'double_number';
 ~~~
 
-![How a question becomes a checked SELECT and a result](docs/images/flow-en.svg)
+### If you’d rather read the SQL first
+
+Save the answer in a variable so you can run exactly what you reviewed. Calling `run_prompt()` would ask the model for a fresh answer, even with the same prompt.
+
+~~~sql
+SET @sql = llm('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
+SELECT @sql;
+~~~
+
+Continue in the same session only if the code looks right and `double_number` doesn’t already exist.
+
+~~~sql
+CALL run_generated(@sql);
+CALL double_number(21);
+~~~
 
 ## ![](docs/images/stripe.svg) Try it locally
 
@@ -135,13 +126,37 @@ The helpers stop after 40 minutes. Run `docker compose up -d --wait` again to br
 
 ### 3. Try the model
 
-At the MariaDB prompt, run `SELECT status FROM gg_model;`. Once it says `ready`, you can try the examples above. To check the executor without calling the model, run the test below. It creates a procedure of its own, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`.
+Check the model status. Once it says `ready`, try the `double_number` example. If the procedure already exists, start with `SHOW CREATE PROCEDURE double_number;`.
+
+~~~sql
+SELECT status FROM gg_model;
+~~~
+
+To test execution without the model, run the script below. It creates a uniquely named procedure, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`. It leaves `double_number` alone.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
 ~~~
 
-The shop demo uses a separate path. Its `ask_db()` procedure accepts only a checked `SELECT`. That restriction does not apply to `run_prompt()`.
+## ![](docs/images/stripe.svg) How many customers does the shop have?
+
+The shop has five tables, fictional customers and, sadly, fictional revenue. For questions about the shop, use `ask_db()`. It gives the model the table and column names, shows you the generated SQL and passes it to `shop.run_select()` for validation and execution. The `SELECT` counted **7 customers**.
+
+~~~sql
+CALL ask_db('How many customers are there?');
+~~~
+
+~~~text
+generated_sql
+SELECT COUNT(*) FROM customers
+
+COUNT(*)
+7
+~~~
+
+![How a question becomes a checked SELECT and a result](docs/images/flow-en.svg)
+
+The next tests check the shop’s read restrictions and the model’s answer. Those restrictions do not apply to `run_prompt()`.
 
 ~~~sql
 SELECT shop.db_schema();
@@ -225,6 +240,8 @@ The `workers` container downloads the model, splits it locally into temporary 16
 The [importer](sql/07-import.sql) verifies the file chunks and the [GGUF parser](sql/01-gguf.sql) reads the metadata. The `gg_op` table stores [graph](sql/02-graph.sql) operations and `gg_link` records their dependencies. The [prepared weights](sql/03-cache.sql) live in InnoDB tables.
 
 The [tokenizer](sql/04-tokenizer.sql) splits the question into tokens. The [graph executor](sql/06-executor.sql) schedules [transformer](sql/05-transformer.sql) operations according to their dependencies. Independent operations can run in parallel as soon as all their inputs are ready. The model generates the answer one token at a time.
+
+[run_prompt()](sql/run-prompt.sql) stores the response from `llm()` in `@llm_last_sql` and passes it to `run_generated()`. The latter strips optional Markdown fences and client-side `DELIMITER` lines. `EXECUTE IMMEDIATE` accepts a single SQL statement. A `CREATE PROCEDURE` with a `BEGIN … END` body counts as one statement.
 
 ### Keep the shop fictional
 
