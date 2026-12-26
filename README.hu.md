@@ -4,7 +4,7 @@
 
 **Egy másfél milliárd paraméteres nyelvi modell natívan, SQL-ben, a MariaDB-n belül.**
 
-Amikor kiadom a `SELECT llm('…');` parancsot, a szöveg tokenekre bontásától a mátrixműveleteken és a figyelmi súlyok kiszámításán át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs modellszerver. Csak tiszta, natív SQL.
+Amikor kiadom a `SELECT llm('…');` parancsot, a szöveg tokenekre bontásától a mátrixműveleteken és az attention mechanizmuson át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs modellszerver. Csak tiszta, natív SQL.
 
 Három kérdést tettem fel magamnak.<br>
 Mi lenne, ha egy adatbázisban nyelvi modellt futtatnék?<br>
