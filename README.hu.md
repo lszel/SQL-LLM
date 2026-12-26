@@ -136,7 +136,7 @@ docker compose up -d --wait
 
 Első indításkor a Docker összeállítja a `workers` konténert, a MariaDB pedig létrehozza az SQL-rutinokat, és feltölti a `shop` adatbázist egy képzeletbeli webáruház mintaadataival. Ezeken próbálhatod ki, az `ask_db()` eljárást. Ha például megkérdezed, hány vásárló van, a modell megírja a lekérdezést, a MariaDB pedig lefuttatja. A `workers` egyben letölti az [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) modellt (1,65 GB), majd ellenőrzi a fájl SHA-256 összegét. A MariaDB beolvassa a súlyokat, felépíti a gyorsítótárat és előfordítja a gráfot.
 
-A `--wait` megvárja mind a 15 segédkapcsolatot. Közben egy másik terminálban követheted az előkészítést.
+A modell párhuzamosítható számításai alapértelmezés szerint **16 szálon** futnak. A saját MariaDB-kapcsolatod is részt vesz a számításban, a másik 15 kapcsolatot a `workers` konténer nyitja meg. A `--wait` hatására a Compose megvárja, amíg mind a 15 segédkapcsolat készen áll. Közben egy másik terminálban követheted az előkészítést.
 
 ~~~sh
 docker compose logs -f workers
@@ -146,7 +146,7 @@ Ha az előkészítés megszakad, futtasd újra a `docker compose up -d --wait` p
 
 ### 2. Csatlakozz a MariaDB-hez
 
-A tizenhatodik kapcsolat a tiéd. A jelszó `local-neural`, hacsak az első indítás előtt nem állítottál be mást a `DB_PASSWORD` változóban. Saját adatbázis-kliensből a `127.0.0.1:3311` címen csatlakozhatsz.
+A jelszó `local-neural`, hacsak az első indítás előtt nem állítottál be mást a `DB_PASSWORD` változóban. Saját adatbázis-kliensből a `127.0.0.1:3311` címen csatlakozhatsz.
 
 ~~~sh
 docker compose exec decoder mariadb --default-character-set=utf8mb4 -uneural -p gguf
