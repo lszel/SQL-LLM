@@ -247,8 +247,10 @@ A [run_prompt()](sql/run-prompt.sql) az `llm()` válaszát az `@llm_last_sql` v�
 
 ### A bolt maradjon képzeletbeli
 
-A `neural` fejlesztői fiók kezeli a modell adatbázisát. Az [ask_db()](sql/ask.sql) a kérdés mellé a tábla- és oszlopneveket adja át a modellnek, a táblák sorait kihagyja. Az `ask_db()` bemenete legfeljebb 500 karakter, a generált SQL legfeljebb 128 token lehet.
+Emlékszel még a hét vásárlóra? Ha a modell véletlenül a rendeléseket számolja meg helyettük, ugyanúgy hetet kapsz. Amíg Gabi le nem adja az első rendelését, akár azt is hiheted, hogy minden rendben. Ezért érdemes megnézned azt a pár sor SQL-t is az eredmény fölött.
 
-A modellt SQLite-ra tanították. Néha a MariaDB visszadobja az SQL-t. A trükkösebb eset az, amikor szó nélkül lefuttatja, és választ kapsz egy egészen más kérdésre.
+Honnan tudja egyáltalán a modell, hogy mit számoljon meg? Az [`ask_db()`](sql/ask.sql) a kérdésed mellé odateszi a bolt tábláinak és oszlopainak nevét. Azt már nem látja a modell, hogy ki mit rendelt. A kérdésre 500 karaktered van, a modellnek pedig 128 tokenje arra, hogy megírja a lekérdezést. Mivel SQLite-ra tanították, néha olyan SQL-t ír, amivel a MariaDB nem tud mit kezdeni. Ez a szerencsésebb eset. Legalább rögtön kiderül, hogy baj van.
 
-A [shop.run_select()](sql/08-shop.sql) egy zárolt olvasói fiók jogaival futtat egyetlen `SELECT` utasítást. A szűrő kizárja többek között a megjegyzéseket, a szövegkonstansokat, az allekérdezéseket és az engedélyezett listán kívüli függvényeket. Ez a védelem a demóhoz készült. Használj külön helyi adatbázist, kitalált adatokkal.
+A [`shop.run_select()`](sql/08-shop.sql) azt ellenőrzi, hogy a lekérdezést szabad-e lefuttatni. Azt, hogy tényleg a vásárlókat számolja-e, már neked kell eldöntened. Az eljárás egy zárolt, csak olvasásra jogosult fiók nevében egyetlen `SELECT`-et futtat. A szűrő többek között a megjegyzéseket, a szövegkonstansokat és az allekérdezéseket is elutasítja, függvényekből pedig csak néhányat enged át.
+
+A `run_prompt()` viszont ezt a szűrőt teljesen kihagyja. Ha a demóhoz kapott `neural` fiókkal hívod meg, a modell által írt SQL ugyanazokkal a jogokkal fut, amelyekkel te is kezelheted a modell adatbázisát. Ezért maradj egy külön, helyi MariaDB-példánynál, kitalált adatokkal. Ha véletlenül eltűnik az összes rendelés, legalább Gabi nem veszít semmit.

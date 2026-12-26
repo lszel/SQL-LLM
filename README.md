@@ -247,8 +247,10 @@ The [tokenizer](sql/04-tokenizer.sql) splits the question into tokens. The [grap
 
 ### Keep the shop fictional
 
-The `neural` developer account manages the model database. [ask_db()](sql/ask.sql) passes your question and the shop’s table and column names to the model. It leaves out the rows. Shop questions can be up to 500 characters long, with up to 128 tokens of generated SQL.
+Remember those seven customers? If the model counts orders by mistake, you still get seven. Until Gabi places her first order, you might never notice. That’s why it’s worth reading the SQL just above the result.
 
-The model was trained on SQLite. Sometimes MariaDB will reject the SQL. Sometimes it’ll happily run a query that answers a different question.
+So how does the model know what to count? [`ask_db()`](sql/ask.sql) sends it your question along with the names of the shop’s tables and columns. It never sees who ordered what. You get 500 characters to ask your question, and the model gets 128 tokens to write the query. Since it was trained on SQLite, it occasionally writes SQL that MariaDB can’t make sense of. That’s the lucky break. At least you know something went wrong.
 
-[shop.run_select()](sql/08-shop.sql) runs a single `SELECT` with the privileges of a locked reader account. Its filter rejects comments, string literals, subqueries and functions outside a short allowlist. These checks are specific to the demo. Use a separate local instance with synthetic data.
+[`shop.run_select()`](sql/08-shop.sql) checks whether the query is allowed to run. Whether it actually counts customers is up to you to check. The procedure runs a single `SELECT` with the privileges of a locked, read-only account. Its filter rejects comments, string literals and subqueries, among other things, and allows only a handful of functions.
+
+`run_prompt()` skips that filter entirely. If you call it as `neural`, the model’s SQL runs with the same privileges you use to manage the model database. So keep the demo on a separate local MariaDB instance with fictional data. If all the orders disappear, at least Gabi won’t lose anything.
