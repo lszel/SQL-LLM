@@ -15,6 +15,26 @@ Fogd meg a söröm!
 
 Először csak azt kértem a modelltől, hogy írjon egy tárolt eljárást. Aztán eszembe jutott, hogy az SQL-t épp egy adatbázisban olvasom. Minek másolgassam vissza? Így született a `run_prompt()`.
 
+## ![](docs/images/stripe.svg) A demó SQL-parancsai
+
+Az `…` helyére írd a kérésedet. Az `@` jellel kezdődő változók csak az adott kapcsolatban élnek.
+
+| Parancs | Hívja a modellt? | Mit csinál? |
+|---|:---:|---|
+| `SELECT status FROM gg_model;` | Nem | A `ready` állapot jelzi, hogy használhatod a modellt. |
+| `SELECT llm('…');` | Igen | Szövegként adja vissza a modell válaszát. |
+| `SET @sql = llm('…');` | Igen | Elmenti a választ. A `SELECT @sql;` megmutatja a kódot. |
+| `CALL run_generated(@sql);` | Nem | **Végrehajtja** az elmentett SQL-t újragenerálás nélkül. |
+| `CALL run_prompt('…');` | Igen | **Azonnal végrehajtja** az újonnan generált SQL-t. |
+| `SELECT @llm_last_sql;` | Nem | Megmutatja a legutóbbi `run_prompt()` nyers modellválaszát. |
+| `SELECT shop.db_schema();` | Nem | A bolt tábláit és oszlopait mutatja. |
+| `SELECT sql_prompt('…');` | Nem | Megmutatja a kérdést a hozzáadott bolti sémával együtt. |
+| `CALL generate_sql('…', @query);` | Igen | A bolti lekérdezést az `@query` változóba írja. A `SELECT @query;` megmutatja. |
+| `CALL shop.run_select(@query);` | Nem | Ellenőrzi és lefuttatja az engedélyezett bolti `SELECT`-et. |
+| `CALL ask_db('…');` | Igen | Megmutatja a generált SQL-t, majd a jóváhagyott bolti lekérdezés eredményét. |
+
+**A `run_prompt()` és a `run_generated()` a te jogosultságaiddal futtatja az SQL-t.** A bolti `SELECT`-szűrő csak az `ask_db()` és a `shop.run_select()` hívásaira vonatkozik.
+
 ## ![](docs/images/stripe.svg) Egy mondatból tárolt eljárás
 
 A `SELECT llm(...)` visszaadja a kódot. A `CALL run_prompt(...)` azonnal végre is hajtja. Az alábbi példában a modell írja meg a `double_number` eljárást, a MariaDB pedig létrehozza. Utána egész számokat duplázhatsz vele anélkül, hogy újra megkérdeznéd a modellt.
@@ -91,6 +111,16 @@ CALL double_number(21);
 ## ![](docs/images/stripe.svg) Így próbálhatod ki
 
 A demóhoz Docker, Compose v2 és legalább 25 GB szabad tárhely kell. Windowson a Docker Desktopot Linux-konténerekkel használd. Az InnoDB gyorsítótára alapból 16 GiB. Ha így kevés memória maradna a gépnek, indítás előtt vedd le 3 GiB-ra. Linuxon az `export DECODER_POOL=3G`, PowerShellben a `$env:DECODER_POOL='3G'` paranccsal állíthatod be.
+
+### Docker-parancsok a terminálban
+
+| Parancs | Feladat |
+|---|---|
+| `docker compose up -d --wait` | Indítás és várakozás a segédkapcsolatokra. |
+| `docker compose logs -f workers` | A letöltés és az import követése. |
+| `docker compose ps` | A konténerek állapota. |
+| `docker compose exec decoder mariadb --default-character-set=utf8mb4 -uneural -p gguf` | Belépés a MariaDB-be. |
+| `docker compose down` | Leállítás a kötetek megőrzésével. |
 
 ### 1. Indítsd el a demót
 

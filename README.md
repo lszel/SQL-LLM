@@ -15,6 +15,26 @@ Hold my beer.
 
 At first I just asked the model to write a stored procedure. Then I realized I was reading the SQL in the very database that could run it. Why was I copying and pasting it back in? That’s how I ended up writing `run_prompt()`.
 
+## ![](docs/images/stripe.svg) SQL command reference
+
+Replace `…` with your prompt. Variables starting with `@` belong to the current session.
+
+| Command | Calls the model? | What it does |
+|---|:---:|---|
+| `SELECT status FROM gg_model;` | No | Look for `ready` before calling the model. |
+| `SELECT llm('…');` | Yes | Returns the model’s answer as text. |
+| `SET @sql = llm('…');` | Yes | Saves the answer. Use `SELECT @sql;` to review it. |
+| `CALL run_generated(@sql);` | No | **Executes** the saved SQL without regenerating it. |
+| `CALL run_prompt('…');` | Yes | **Immediately executes** the newly generated SQL. |
+| `SELECT @llm_last_sql;` | No | Shows the raw model output from the last `run_prompt()` call. |
+| `SELECT shop.db_schema();` | No | Lists the shop tables and columns. |
+| `SELECT sql_prompt('…');` | No | Shows the question with the shop schema attached. |
+| `CALL generate_sql('…', @query);` | Yes | Saves the shop query. Inspect it with `SELECT @query;`. |
+| `CALL shop.run_select(@query);` | No | Checks the shop query and runs it if allowed. |
+| `CALL ask_db('…');` | Yes | Shows the generated SQL, then the results if the shop query passes validation. |
+
+**Both `run_prompt()` and `run_generated()` execute SQL with your privileges.** Only `ask_db()` and `shop.run_select()` apply the shop’s `SELECT` filter.
+
 ## ![](docs/images/stripe.svg) From a sentence to a stored procedure
 
 `SELECT llm(...)` gives you the code. `CALL run_prompt(...)` runs it immediately. In this example the model writes `double_number` and MariaDB creates it. From then on, you can double any integer without asking the model again.
@@ -91,6 +111,16 @@ CALL double_number(21);
 ## ![](docs/images/stripe.svg) Try it locally
 
 You’ll need Docker, Compose v2 and at least 25 GB of free disk space. On Windows, set Docker Desktop to use Linux containers. The InnoDB buffer pool defaults to 16 GiB. Leave some memory for the rest of the system, too. To try a smaller pool, run `export DECODER_POOL=3G` on Linux or `$env:DECODER_POOL='3G'` in PowerShell before starting the demo.
+
+### Docker commands in your terminal
+
+| Command | Purpose |
+|---|---|
+| `docker compose up -d --wait` | Start the demo and wait for the helpers. |
+| `docker compose logs -f workers` | Follow download and import progress. |
+| `docker compose ps` | Check container status. |
+| `docker compose exec decoder mariadb --default-character-set=utf8mb4 -uneural -p gguf` | Open the MariaDB client. |
+| `docker compose down` | Stop the demo and keep both volumes. |
 
 ### 1. Start the demo
 
