@@ -319,46 +319,6 @@ CALL shop.run_select(@query);
 
 Seven again. Bela ordered twice and Gabi never ordered. If you only check the number, the model can count the wrong table and still get full marks.
 
-### How many customers live in each city?
-
-Use these two hand-written queries to check the shop data without waiting for the model.
-
-~~~sql
-CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY city ORDER BY total DESC, city');
-~~~
-
-~~~text
-+----------+-------+
-| city     | total |
-+----------+-------+
-| Budapest |     2 |
-| Szeged   |     2 |
-| Eger     |     1 |
-| Gyor     |     1 |
-| Pecs     |     1 |
-+----------+-------+
-~~~
-
-### Who spent the most?
-
-Anna placed the largest single order. Add up each customer’s orders, though, and Bela takes the lead.
-
-~~~sql
-CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY revenue DESC LIMIT 5');
-~~~
-
-~~~text
-+--------+---------+
-| name   | revenue |
-+--------+---------+
-| Bela   |  275.00 |
-| Anna   |  250.00 |
-| Csilla |  200.00 |
-| Eszter |  100.00 |
-| David  |   50.00 |
-+--------+---------+
-~~~
-
 ### Shutting down
 
 Type `quit` to leave MariaDB, then run `docker compose down` in your terminal. Docker keeps `Text2SQL-Q8_0.gguf` in the `model-cache` volume and the prepared database in `decoder-vector`. **Adding `--volumes` deletes both.**

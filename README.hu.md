@@ -319,46 +319,6 @@ CALL shop.run_select(@query);
 
 Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha csak a számot ellenőrzöd, a modell a rossz táblát megszámolva is átmehet a vizsgán.
 
-### Melyik városban hány ügyfél van?
-
-A következő két, kézzel írt lekérdezéssel a modell nélkül is ellenőrizheted a bolt adatait.
-
-~~~sql
-CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY city ORDER BY total DESC, city');
-~~~
-
-~~~text
-+----------+-------+
-| city     | total |
-+----------+-------+
-| Budapest |     2 |
-| Szeged   |     2 |
-| Eger     |     1 |
-| Gyor     |     1 |
-| Pecs     |     1 |
-+----------+-------+
-~~~
-
-### Kik költöttek a legtöbbet?
-
-A legnagyobb rendelést Anna adta le. Ha viszont összeadod az egyes vásárlók rendeléseit, Béla kerül az élre.
-
-~~~sql
-CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY revenue DESC LIMIT 5');
-~~~
-
-~~~text
-+--------+---------+
-| name   | revenue |
-+--------+---------+
-| Bela   |  275.00 |
-| Anna   |  250.00 |
-| Csilla |  200.00 |
-| Eszter |  100.00 |
-| David  |   50.00 |
-+--------+---------+
-~~~
-
 ### Leállítás
 
 Lépj ki a MariaDB-ből a `quit` paranccsal, majd a terminálban futtasd a `docker compose down` parancsot. A `model-cache` köteten megmarad a `Text2SQL-Q8_0.gguf` fájl, a `decoder-vector` köteten pedig az előkészített adatbázis. **A `--volumes` kapcsoló mindkettőt törli.**
