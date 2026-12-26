@@ -245,12 +245,12 @@ A [tokenizáló](sql/04-tokenizer.sql) tokenekre bontja a kérdést. A [gráfvé
 
 A [run_prompt()](sql/run-prompt.sql) az `llm()` válaszát az `@llm_last_sql` változóban tárolja, majd átadja a `run_generated()` eljárásnak. Ez eltávolítja az esetleges Markdown-kódkeretet és a kliensnek szóló `DELIMITER` sorokat. Az `EXECUTE IMMEDIATE` egyetlen teljes SQL-utasítást fogad. A `BEGIN … END` blokkot tartalmazó `CREATE PROCEDURE` is egy utasításnak számít.
 
-### A bolt maradjon képzeletbeli
+### A modell és a végrehajtás korlátai
 
-Emlékszel még a hét vásárlóra? Ha a modell véletlenül a rendeléseket számolja meg helyettük, ugyanúgy hetet kapsz. Amíg Gabi le nem adja az első rendelését, akár azt is hiheted, hogy minden rendben. Ezért érdemes megnézned azt a pár sor SQL-t is az eredmény fölött.
+Az [`ask_db()`](sql/ask.sql) a legfeljebb 500 karakteres kérdésed mellett a `shop` adatbázis tábla- és oszlopneveit adja át a modellnek. A táblákban tárolt adatokat a modell nem látja. A sémából és a kérdésből legfeljebb 128 token hosszú SQL-lekérdezést állít elő.
 
-Honnan tudja egyáltalán a modell, hogy mit számoljon meg? Az [`ask_db()`](sql/ask.sql) a kérdésed mellé odateszi a bolt tábláinak és oszlopainak nevét. Azt már nem látja a modell, hogy ki mit rendelt. A kérdésre 500 karaktered van, a modellnek pedig 128 tokenje arra, hogy megírja a lekérdezést. Mivel SQLite-ra tanították, néha olyan SQL-t ír, amivel a MariaDB nem tud mit kezdeni. Ez a szerencsésebb eset. Legalább rögtön kiderül, hogy baj van.
+Mivel a modellt SQLite-ra tanították, a generált SQL-t a MariaDB nem mindig tudja végrehajtani. Sikeres futás esetén is érdemes ellenőrizned, hogy a lekérdezés valóban a feltett kérdésre válaszol-e.
 
-A [`shop.run_select()`](sql/08-shop.sql) azt ellenőrzi, hogy a lekérdezést szabad-e lefuttatni. Azt, hogy tényleg a vásárlókat számolja-e, már neked kell eldöntened. Az eljárás egy zárolt, csak olvasásra jogosult fiók nevében egyetlen `SELECT`-et futtat. A szűrő többek között a megjegyzéseket, a szövegkonstansokat és az allekérdezéseket is elutasítja, függvényekből pedig csak néhányat enged át.
+A [`shop.run_select()`](sql/08-shop.sql) csak azt ellenőrzi, hogy a lekérdezés megfelel-e a demó végrehajtási szabályainak. Egyetlen `SELECT` utasítást futtat egy zárolt, csak olvasásra jogosult fiók nevében. A szűrő többek között a megjegyzéseket, a szövegkonstansokat és az allekérdezéseket is elutasítja, és csak előre engedélyezett függvényeket fogad el.
 
-A `run_prompt()` viszont ezt a szűrőt teljesen kihagyja. Ha a demóhoz kapott `neural` fiókkal hívod meg, a modell által írt SQL ugyanazokkal a jogokkal fut, amelyekkel te is kezelheted a modell adatbázisát. Ezért maradj egy külön, helyi MariaDB-példánynál, kitalált adatokkal. Ha véletlenül eltűnik az összes rendelés, legalább Gabi nem veszít semmit.
+A `run_prompt()` ezt a szűrőt megkerülve, a hívó jogosultságaival hajtja végre a modell által írt SQL-t. A demóhoz tartozó `neural` fiók a modell adatbázisát is módosíthatja. Ezért a demót külön, helyi MariaDB-példányon, kizárólag mintaadatokkal futtasd.

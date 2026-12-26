@@ -245,12 +245,12 @@ The [tokenizer](sql/04-tokenizer.sql) splits the question into tokens. The [grap
 
 [run_prompt()](sql/run-prompt.sql) stores the response from `llm()` in `@llm_last_sql` and passes it to `run_generated()`. The latter strips optional Markdown fences and client-side `DELIMITER` lines. `EXECUTE IMMEDIATE` accepts a single SQL statement. A `CREATE PROCEDURE` with a `BEGIN … END` body counts as one statement.
 
-### Keep the shop fictional
+### Model and execution limits
 
-Remember those seven customers? If the model counts orders by mistake, you still get seven. Until Gabi places her first order, you might never notice. That’s why it’s worth reading the SQL just above the result.
+[`ask_db()`](sql/ask.sql) passes your question (up to 500 characters) to the model along with the table and column names in the `shop` database. The model has no access to the rows themselves. It uses the schema and your question to generate up to 128 tokens of SQL.
 
-So how does the model know what to count? [`ask_db()`](sql/ask.sql) sends it your question along with the names of the shop’s tables and columns. It never sees who ordered what. You get 500 characters to ask your question, and the model gets 128 tokens to write the query. Since it was trained on SQLite, it occasionally writes SQL that MariaDB can’t make sense of. That’s the lucky break. At least you know something went wrong.
+Because the model was trained on SQLite, MariaDB may reject the generated SQL. Even when the query runs successfully, check that it answers the question you asked.
 
-[`shop.run_select()`](sql/08-shop.sql) checks whether the query is allowed to run. Whether it actually counts customers is up to you to check. The procedure runs a single `SELECT` with the privileges of a locked, read-only account. Its filter rejects comments, string literals and subqueries, among other things, and allows only a handful of functions.
+[`shop.run_select()`](sql/08-shop.sql) only checks whether the query meets the demo’s execution rules. It runs a single `SELECT` with the privileges of a locked, read-only account. The filter rejects comments, string literals and subqueries, among other things, and accepts only explicitly allowed functions.
 
-`run_prompt()` skips that filter entirely. If you call it as `neural`, the model’s SQL runs with the same privileges you use to manage the model database. So keep the demo on a separate local MariaDB instance with fictional data. If all the orders disappear, at least Gabi won’t lose anything.
+`run_prompt()` bypasses this filter and executes the generated SQL with the caller’s privileges. The demo’s `neural` account can modify the model database itself. For this reason, run the demo on a separate local MariaDB instance using only sample data.
