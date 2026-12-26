@@ -72,6 +72,11 @@ CALL double_number(-3);
 CALL double_number(0);
 ~~~
 
+![MariaDB-kimenet](docs/images/terminal-double-number.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
+
 ~~~text
 +-------+
 | 2 * n |
@@ -92,6 +97,8 @@ CALL double_number(0);
 +-------+
 ~~~
 
+</details>
+
 Ha ragaszkodsz hozzá, hogy a 21 megduplázásához másfél milliárd paraméter is hozzászóljon, a hívást is megírathatod a modellel.
 
 ~~~sql
@@ -100,6 +107,11 @@ SELECT @llm_last_sql;
 ~~~
 
 Ha a modell a `CALL double_number(21);` utasítást írja, az első eredmény a `42`, a második maga az SQL. A hívás után az eljárás megmarad.
+
+![MariaDB-kimenet](docs/images/terminal-prompt-call.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
 
 ~~~text
 +-------+
@@ -115,6 +127,8 @@ Ha a modell a `CALL double_number(21);` utasítást írja, az első eredmény a 
 +-------------------------+
 ~~~
 
+</details>
+
 ### Ha már nincs rá szükséged
 
 A törlés külön kérés. A végén ellenőrizd a MariaDB katalógusában, hogy a `double_number` valóban eltűnt-e. Sikeres törlés után a `remaining` értéke `0`.
@@ -128,6 +142,11 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
   AND routine_name = 'double_number';
 ~~~
 
+![MariaDB-kimenet](docs/images/terminal-remaining.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
+
 ~~~text
 +-----------+
 | remaining |
@@ -135,6 +154,8 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
 |         0 |
 +-----------+
 ~~~
+
+</details>
 
 ### Ha előbb megnéznéd, mire készül
 
@@ -152,6 +173,11 @@ CALL run_generated(@sql);
 CALL double_number(21);
 ~~~
 
+![MariaDB-kimenet](docs/images/terminal-double-21.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
+
 ~~~text
 +-------+
 | 2 * n |
@@ -159,6 +185,8 @@ CALL double_number(21);
 |    42 |
 +-------+
 ~~~
+
+</details>
 
 ## ![](docs/images/stripe.svg) Így próbálhatod ki
 
@@ -214,6 +242,11 @@ Ellenőrizd a modell állapotát. Ha `ready` a válasz, próbáld ki a `double_n
 SELECT status FROM gg_model;
 ~~~
 
+![MariaDB-kimenet](docs/images/terminal-ready.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
+
 ~~~text
 +--------+
 | status |
@@ -222,11 +255,18 @@ SELECT status FROM gg_model;
 +--------+
 ~~~
 
+</details>
+
 A végrehajtót a modell nélkül is tesztelheted. A teszt saját, egyedi nevű eljárást hoz létre, kétszer meghívja és törli. A várt eredmények `42`, `-6` és `remaining = 0`. A `double_number` eljárást érintetlenül hagyja.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
 ~~~
+
+![MariaDB-kimenet](docs/images/terminal-execution-test.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
 
 ~~~text
 +--------+
@@ -248,6 +288,8 @@ SOURCE /project/tests/run-prompt.sql
 +-----------+
 ~~~
 
+</details>
+
 ## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
 
 A [webáruház mintaadatait](sql/08-shop.sql) a demó az első indításkor tölti be. Az öt táblában vásárlók (`customers`), termékkategóriák (`categories`), termékek (`products`), rendelések (`orders`) és rendelési tételek (`order_items`) szerepelnek. A vásárlók kitaláltak, a bevétel sajnos szintén.
@@ -257,6 +299,11 @@ Kérdezd meg az `ask_db()` eljárással, hány vásárló szerepel a `customers`
 ~~~sql
 CALL ask_db('How many customers are there?');
 ~~~
+
+![MariaDB-kimenet](docs/images/terminal-ask-db.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
 
 ~~~text
 +--------------------------------+
@@ -271,6 +318,8 @@ CALL ask_db('How many customers are there?');
 |        7 |
 +----------+
 ~~~
+
+</details>
 
 ![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
 
@@ -295,6 +344,11 @@ CALL generate_sql('How many orders are there?', @query);
 SELECT @query;
 ~~~
 
+![MariaDB-kimenet](docs/images/terminal-orders-query.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
+
 ~~~text
 +-----------------------------+
 | @query                      |
@@ -303,11 +357,18 @@ SELECT @query;
 +-----------------------------+
 ~~~
 
+</details>
+
 Nézd át a kapott SQL-t, majd futtasd a `shop.run_select()` eljárással.
 
 ~~~sql
 CALL shop.run_select(@query);
 ~~~
+
+![MariaDB-kimenet](docs/images/terminal-orders-count.svg)
+
+<details>
+<summary>Másolható szöveg</summary>
 
 ~~~text
 +----------+
@@ -316,6 +377,8 @@ CALL shop.run_select(@query);
 |        7 |
 +----------+
 ~~~
+
+</details>
 
 Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha csak a számot ellenőrzöd, a modell a rossz táblát megszámolva is átmehet a vizsgán.
 

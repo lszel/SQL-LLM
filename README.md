@@ -72,6 +72,11 @@ CALL double_number(-3);
 CALL double_number(0);
 ~~~
 
+![MariaDB output](docs/images/terminal-double-number.svg)
+
+<details>
+<summary>Copyable text</summary>
+
 ~~~text
 +-------+
 | 2 * n |
@@ -92,6 +97,8 @@ CALL double_number(0);
 +-------+
 ~~~
 
+</details>
+
 If you’d still like 1.5 billion parameters to weigh in on twice 21, ask the model to write the call as well.
 
 ~~~sql
@@ -100,6 +107,11 @@ SELECT @llm_last_sql;
 ~~~
 
 If the model writes `CALL double_number(21);`, the first result is `42` and the second is the SQL itself. The procedure stays in the database.
+
+![MariaDB output](docs/images/terminal-prompt-call.svg)
+
+<details>
+<summary>Copyable text</summary>
 
 ~~~text
 +-------+
@@ -115,6 +127,8 @@ If the model writes `CALL double_number(21);`, the first result is `42` and the 
 +-------------------------+
 ~~~
 
+</details>
+
 ### When you’re done with the procedure
 
 Dropping the procedure takes a separate request. Check the MariaDB catalog afterwards. If `double_number` is gone, `remaining` will be `0`.
@@ -128,6 +142,11 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
   AND routine_name = 'double_number';
 ~~~
 
+![MariaDB output](docs/images/terminal-remaining.svg)
+
+<details>
+<summary>Copyable text</summary>
+
 ~~~text
 +-----------+
 | remaining |
@@ -135,6 +154,8 @@ WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
 |         0 |
 +-----------+
 ~~~
+
+</details>
 
 ### If you’d rather read the SQL first
 
@@ -152,6 +173,11 @@ CALL run_generated(@sql);
 CALL double_number(21);
 ~~~
 
+![MariaDB output](docs/images/terminal-double-21.svg)
+
+<details>
+<summary>Copyable text</summary>
+
 ~~~text
 +-------+
 | 2 * n |
@@ -159,6 +185,8 @@ CALL double_number(21);
 |    42 |
 +-------+
 ~~~
+
+</details>
 
 ## ![](docs/images/stripe.svg) Try it locally
 
@@ -214,6 +242,11 @@ Check the model status. Once it says `ready`, try the `double_number` example. I
 SELECT status FROM gg_model;
 ~~~
 
+![MariaDB output](docs/images/terminal-ready.svg)
+
+<details>
+<summary>Copyable text</summary>
+
 ~~~text
 +--------+
 | status |
@@ -222,11 +255,18 @@ SELECT status FROM gg_model;
 +--------+
 ~~~
 
+</details>
+
 To test execution without the model, run the script below. It creates a uniquely named procedure, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`. It leaves `double_number` alone.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
 ~~~
+
+![MariaDB output](docs/images/terminal-execution-test.svg)
+
+<details>
+<summary>Copyable text</summary>
 
 ~~~text
 +--------+
@@ -248,6 +288,8 @@ SOURCE /project/tests/run-prompt.sql
 +-----------+
 ~~~
 
+</details>
+
 ## ![](docs/images/stripe.svg) How many customers does the shop have?
 
 The demo loads the [sample store data](sql/08-shop.sql) on first startup. The five tables hold customers (`customers`), product categories (`categories`), products (`products`), orders (`orders`) and line items (`order_items`). The customers are fictional. Sadly, so is the revenue.
@@ -257,6 +299,11 @@ Use `ask_db()` to ask how many customers are in the `customers` table. The model
 ~~~sql
 CALL ask_db('How many customers are there?');
 ~~~
+
+![MariaDB output](docs/images/terminal-ask-db.svg)
+
+<details>
+<summary>Copyable text</summary>
 
 ~~~text
 +--------------------------------+
@@ -271,6 +318,8 @@ CALL ask_db('How many customers are there?');
 |        7 |
 +----------+
 ~~~
+
+</details>
 
 ![How a question becomes a checked SELECT and a result](docs/images/flow-en.svg)
 
@@ -295,6 +344,11 @@ CALL generate_sql('How many orders are there?', @query);
 SELECT @query;
 ~~~
 
+![MariaDB output](docs/images/terminal-orders-query.svg)
+
+<details>
+<summary>Copyable text</summary>
+
 ~~~text
 +-----------------------------+
 | @query                      |
@@ -303,11 +357,18 @@ SELECT @query;
 +-----------------------------+
 ~~~
 
+</details>
+
 Review the generated SQL, then run it through the shop’s read-only procedure.
 
 ~~~sql
 CALL shop.run_select(@query);
 ~~~
+
+![MariaDB output](docs/images/terminal-orders-count.svg)
+
+<details>
+<summary>Copyable text</summary>
 
 ~~~text
 +----------+
@@ -316,6 +377,8 @@ CALL shop.run_select(@query);
 |        7 |
 +----------+
 ~~~
+
+</details>
 
 Seven again. Bela ordered twice and Gabi never ordered. If you only check the number, the model can count the wrong table and still get full marks.
 
