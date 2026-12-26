@@ -15,13 +15,13 @@ Fogd meg a söröm!
 
 ## ![](docs/images/stripe.svg) Tárolt eljárás egyetlen SELECT-ből
 
-A `SELECT 21 * 2;` túl egyszerű lett volna. Inkább megkértem a modellt, hogy írjon egy tárolt eljárást, ami megdupláz egy egész számot.
+Ha csak a 21 kétszeresére vagy kíváncsi, elég egy `SELECT 21 * 2;`. Ha viszont van kéznél másfél milliárd paramétered, kérd meg a modellt, hogy írjon rá egy tárolt eljárást.
 
 ~~~sql
 SELECT llm('Write a MariaDB stored procedure named double_number that takes one integer input n and returns twice its value using SELECT.');
 ~~~
 
-Elsőre ezt kaptam.
+A tesztben a modell elsőre ezt írta.
 
 ~~~sql
 DELIMITER //
@@ -32,7 +32,7 @@ END; //
 DELIMITER ;
 ~~~
 
-Az `llm()` szöveget ad vissza, így én döntöm el, mit futtatok belőle. Átnéztem a kódot, majd **változtatás nélkül** létrehoztam az eljárást egy hálózatról leválasztott MariaDB 11.8-as tesztpéldányban. Három számmal próbáltam ki.
+Az `llm()` szövegként adja vissza a kódot, így az eljárás magától nem jön létre. Ha ki szeretnéd próbálni, előbb nézd át a kapott SQL-t, majd külön tesztadatbázisban futtasd. A fenti kód **változtatás nélkül működött** egy hálózatról leválasztott MariaDB 11.8-as példányban.
 
 | Meghívás | Eredmény |
 |---|---:|
@@ -40,9 +40,9 @@ Az `llm()` szöveget ad vissza, így én döntöm el, mit futtatok belőle. Átn
 | `CALL double_number(-3);` | -6 |
 | `CALL double_number(0);` | 0 |
 
-## ![](docs/images/stripe.svg) Hány ügyfelem van?
+## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
 
-A demóhoz nyitottam egy boltot. Öt táblám van, hét ügyfelem, és a bevétel sajnos éppolyan képzeletbeli, mint a vásárlók. Az `ask_db()` hívással először a modell által írt SQL-t kapom meg. Ha a lekérdezés átmegy az ellenőrzésen, a `shop.run_select()` le is futtatja. A `SELECT` eredménye tényleg **7 ügyfél**.
+A demóboltban öt tábla van, a bevétel pedig sajnos éppolyan képzeletbeli, mint a vásárlók. Az `ask_db()` először megmutatja a modell által írt SQL-t. Ha a lekérdezés átmegy az ellenőrzésen, a `shop.run_select()` le is futtatja. A `SELECT` eredménye szerint a boltnak **7 ügyfele van**.
 
 ~~~sql
 CALL ask_db('How many customers are there?');
@@ -58,11 +58,13 @@ COUNT(*)
 
 ![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
 
-## ![](docs/images/stripe.svg) Így indítom el a demót
+## ![](docs/images/stripe.svg) Így próbálhatod ki
 
-Dockert és Compose v2-t használok, és legalább 25 GB szabad tárhellyel számolok. Windowson a Docker Desktopot Linux-konténerekkel futtatom. Az InnoDB gyorsítótárát alapból 16 GiB-ra állítottam. Ha ennyi mellett már nem maradna elég memória a gépnek, indítás előtt Linuxon az `export DECODER_POOL=3G`, PowerShellben a `$env:DECODER_POOL='3G'` paranccsal veszem le 3 GiB-ra.
+A demóhoz Docker, Compose v2 és legalább 25 GB szabad tárhely kell. Windowson a Docker Desktopot Linux-konténerekkel használd. Az InnoDB gyorsítótára alapból 16 GiB. Ha így kevés memória maradna a gépnek, indítás előtt vedd le 3 GiB-ra. Linuxon az `export DECODER_POOL=3G`, PowerShellben a `$env:DECODER_POOL='3G'` paranccsal állíthatod be.
 
-A projekt gyökeréből indítom az egészet. Első alkalommal internetkapcsolat is kell hozzá.
+### 1. Indítsd el a demót
+
+A projekt gyökeréből futtasd az alábbi parancsot. Az első indításhoz internetkapcsolat kell.
 
 ~~~sh
 docker compose up -d --wait
@@ -70,15 +72,19 @@ docker compose up -d --wait
 
 ![Indítás után a decoder és a workers is üzemkész](docs/images/step-1.svg)
 
-Első indításkor a Docker összeállítja a `workers` konténert, a MariaDB pedig létrehozza az SQL-rutinokat és a bolt tábláit. A `workers` egyben letölti az [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) modellt (1,65 GB), majd ellenőrzi a fájl SHA-256 összegét. A MariaDB beolvassa a súlyokat, felépíti a gyorsítótárat és előfordítja a gráfot. Amíg a `--wait` a 15 segédkapcsolatra vár, egy másik terminálban megnézhetem, hol tart az előkészítés.
+Első indításkor a Docker összeállítja a `workers` konténert, a MariaDB pedig létrehozza az SQL-rutinokat és a bolt tábláit. A `workers` egyben letölti az [SLMAgents Text2SQL R1 1.5B Q8_0](https://huggingface.co/slmagents/SLMAgents-Text2SQL-R1-1.5B-GGUF) modellt (1,65 GB), majd ellenőrzi a fájl SHA-256 összegét. A MariaDB beolvassa a súlyokat, felépíti a gyorsítótárat és előfordítja a gráfot.
+
+A `--wait` megvárja mind a 15 segédkapcsolatot. Közben egy másik terminálban követheted az előkészítést.
 
 ~~~sh
 docker compose logs -f workers
 ~~~
 
-Ha az előkészítés megszakad, újra kiadom a `docker compose up -d --wait` parancsot. A kész modellt a következő indításkor már nem kell újra letöltenem és importálnom.
+Ha az előkészítés megszakad, futtasd újra a `docker compose up -d --wait` parancsot. Ha a modell már üzemkész, a letöltés és az import kimarad.
 
-A tizenhatodik kapcsolat az enyém. Az alapértelmezett jelszó `local-neural`. Ha mást szeretnék, az első indítás előtt beállítom a `DB_PASSWORD` változót. Saját adatbázis-kliensből a `127.0.0.1:3311` címen csatlakozom.
+### 2. Csatlakozz a MariaDB-hez
+
+A tizenhatodik kapcsolat a tiéd. A jelszó `local-neural`, hacsak az első indítás előtt nem állítottál be mást a `DB_PASSWORD` változóban. Saját adatbázis-kliensből a `127.0.0.1:3311` címen csatlakozhatsz.
 
 ~~~sh
 docker compose exec decoder mariadb --default-character-set=utf8mb4 -uneural -p gguf
@@ -86,9 +92,11 @@ docker compose exec decoder mariadb --default-character-set=utf8mb4 -uneural -p 
 
 ![Belépés és a ready állapot ellenőrzése](docs/images/step-2.svg)
 
-A segédkapcsolatok 40 perc után leállnak. Ilyenkor a `docker compose up -d --wait` paranccsal indítom újra őket.
+A segédkapcsolatok 40 perc után leállnak. Utána a `docker compose up -d --wait` paranccsal indíthatod újra őket.
 
-A MariaDB parancssorában a `SELECT status FROM gg_model;` lekérdezéssel ellenőrzöm a modell állapotát. Ha `ready` a válasz, már futtathatom a fenti `SELECT llm(...)` példát. A bolti demónál először megnézem a sémát, aztán lefuttatom a két tesztet.
+### 3. Próbáld ki a modellt
+
+A MariaDB parancssorában futtasd a `SELECT status FROM gg_model;` lekérdezést. Ha `ready` a válasz, másold be a bevezető utáni `SELECT llm(...)` példát, és nézd meg, hogyan oldja meg a modell a duplázást. A bolti demóhoz nézd meg a sémát, majd futtasd a két tesztet.
 
 ~~~sql
 SELECT shop.db_schema();
@@ -98,11 +106,11 @@ SOURCE /project/tests/ask-db.sql
 
 ![Az ask_db kiírja a generált SQL-t, majd a 7-es eredményt](docs/images/step-3.svg)
 
-Az első teszttel a jogosultságokat ellenőrzöm, modellhívás nélkül. Nyolc tiltott kérésből nyolc elutasítást várok. A másodikkal megkérdezem a modelltől, hány ügyfelem van, aztán egy külön lekérdezéssel is megszámolom őket. A két szám mellett a táblanevet is megnézem.
+Az első teszt modellhívás nélkül ellenőrzi a jogosultságokat. Mind a nyolc tiltott kérésnek elutasítást kell kapnia. A második megkérdezi a modelltől, hány ügyfele van a boltnak, majd külön is megszámolja őket. Vesd össze a két számot, és nézd meg a táblanevet is. A következő példából kiderül, miért.
 
-## ![](docs/images/stripe.svg) Hány rendelésem van?
+## ![](docs/images/stripe.svg) Hány rendelés érkezett?
 
-Ha futtatás előtt el szeretném olvasni a lekérdezést, a `generate_sql()` eljárást hívom meg. Ugyanabban a munkamenetben maradok, mert az `@query` változót csak ott érem el.
+Ha futtatás előtt elolvasnád a lekérdezést, hívd meg a `generate_sql()` eljárást. Maradj ugyanabban a munkamenetben, mert az `@query` változó csak ott érhető el.
 
 ~~~sql
 CALL generate_sql('How many orders are there?', @query);
@@ -114,7 +122,7 @@ SELECT @query;
 SELECT COUNT(*) FROM orders
 ~~~
 
-Miután átnéztem az SQL-t, a bolt olvasói jogosultságaival futtatom.
+Nézd át a kapott SQL-t, majd futtasd a bolt olvasói jogosultságaival.
 
 ~~~sql
 CALL shop.run_select(@query);
@@ -125,11 +133,11 @@ COUNT(*)
 7
 ~~~
 
-Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha véletlenül az ügyfeleket számolom meg a rendelések helyett, hibátlan eredménnyel bukom meg a vizsgán.
+Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha csak a számot ellenőrzöd, a modell a rossz táblát megszámolva is átmehet a vizsgán.
 
 ### Melyik városban hány ügyfél van?
 
-A következő két lekérdezést kézzel írtam. Ezekkel a modell nélkül is ellenőrizhetem a bolt adatait.
+A következő két, kézzel írt lekérdezéssel a modell nélkül is ellenőrizheted a bolt adatait.
 
 ~~~sql
 CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY city ORDER BY total DESC, city');
@@ -145,7 +153,7 @@ CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY cit
 
 ### Kik költöttek a legtöbbet?
 
-Ha csak a legnagyobb rendelést nézném, Annát hoznám ki győztesnek. Ha összeadom a vásárlásokat, Béla nyer.
+A legnagyobb rendelést Anna adta le. Ha viszont összeadod az egyes vásárlók rendeléseit, Béla kerül az élre.
 
 ~~~sql
 CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY revenue DESC LIMIT 5');
@@ -161,22 +169,22 @@ CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c J
 
 ### Leállítás
 
-A `quit` paranccsal kilépek a MariaDB-ből, majd a terminálban kiadom a `docker compose down` parancsot. A `model-cache` köteten megmarad a `Text2SQL-Q8_0.gguf` fájl, a `decoder-vector` köteten pedig az előkészített adatbázis. A `--volumes` kapcsolóval mindkettőt törölném.
+Lépj ki a MariaDB-ből a `quit` paranccsal, majd a terminálban futtasd a `docker compose down` parancsot. A `model-cache` köteten megmarad a `Text2SQL-Q8_0.gguf` fájl, a `decoder-vector` köteten pedig az előkészített adatbázis. **A `--volumes` kapcsoló mindkettőt törli.**
 
 ## ![](docs/images/stripe.svg) A program szerkezete
 
-A `workers` konténerrel töltöm le a modellt és indítom el a segédkapcsolatokat. Az importhoz átmenetileg 16 MiB-os darabokra bontom a fájlt, majd az átalakítás után törlöm a darabokat. A modell összes számítását a `decoder` konténerben futó MariaDB-re bízom.
+A `workers` konténer letölti a modellt és megnyitja a segédkapcsolatokat. Az importhoz átmenetileg 16 MiB-os darabokra bontja a fájlt, majd az átalakítás után törli a darabokat. A modell összes számítását a `decoder` konténerben futó MariaDB végzi.
 
 ![A Compose szolgáltatásai, a két kötet és a MariaDB sémái](docs/images/architecture-hu.svg)
 
-Az [importáláskor](sql/07-import.sql) ellenőrzöm a fájldarabokat, majd a [GGUF beolvasásakor](sql/01-gguf.sql) feldolgozom a metaadatokat. A [gráf](sql/02-graph.sql) műveleteit a `gg_op`, a függőségeket a `gg_link` táblában tárolom. A [súlyokat](sql/03-cache.sql) InnoDB-táblákban készítem elő.
+Az [importáló](sql/07-import.sql) ellenőrzi a fájldarabokat, a [GGUF-olvasó](sql/01-gguf.sql) feldolgozza a metaadatokat. A [gráf](sql/02-graph.sql) műveleteit a `gg_op`, a függőségeket a `gg_link` tábla tárolja. Az [előkészített súlyok](sql/03-cache.sql) InnoDB-táblákba kerülnek.
 
-A [tokenizálóval](sql/04-tokenizer.sql) felbontom a kérdést, majd a [transzformer](sql/05-transformer.sql) és a [gráfvégrehajtó](sql/06-executor.sql) segítségével tokenenként állítom elő a választ. A független műveleteket párhuzamosan indítom, amint minden bemenetük elkészült.
+A [tokenizáló](sql/04-tokenizer.sql) tokenekre bontja a kérdést. A [gráfvégrehajtó](sql/06-executor.sql) a [transzformer](sql/05-transformer.sql) műveleteit a függőségek sorrendjében futtatja. Amint minden szükséges bemenet elkészült, a független műveletek párhuzamosan indulhatnak. A válasz tokenenként áll össze.
 
-### Miért maradok a képzeletbeli boltnál?
+### A bolt maradjon képzeletbeli
 
-A `neural` fiókkal a modell adatbázisát kezelem. Az [ask_db()](sql/ask.sql) hívásakor a kérdés mellé csak a tábla- és oszlopneveket adom át a modellnek. A bolti kérdést 500 karakterre, a generált SQL-t 128 tokenre korlátoztam.
+A `neural` fejlesztői fiók kezeli a modell adatbázisát. Az [ask_db()](sql/ask.sql) a kérdés mellé a tábla- és oszlopneveket adja át a modellnek, a táblák sorait kihagyja. A bolti kérdés legfeljebb 500 karakter, a generált SQL legfeljebb 128 token lehet.
 
-A modellt SQLite-ra tanították. Néha a MariaDB visszadobja az SQL-t. Jobban aggaszt, amikor szó nélkül lefuttatja, és választ kapok egy egészen más kérdésre.
+A modellt SQLite-ra tanították. Néha a MariaDB visszadobja az SQL-t. A trükkösebb eset az, amikor szó nélkül lefuttatja, és választ kapsz egy egészen más kérdésre.
 
-A [shop.run_select()](sql/08-shop.sql) eljárással egyetlen `SELECT` utasítást engedek futtatni egy zárolt olvasói fiók jogaival. Kiszűröm többek között a megjegyzéseket, a szövegkonstansokat, az allekérdezéseket és az engedélyezett listán kívüli függvényeket. Ezeket a korlátokat a demóhoz terveztem. Éles adatbázisra nem kötném rá.
+A [shop.run_select()](sql/08-shop.sql) egy zárolt olvasói fiók jogaival futtat egyetlen `SELECT` utasítást. A szűrő kizárja többek között a megjegyzéseket, a szövegkonstansokat, az allekérdezéseket és az engedélyezett listán kívüli függvényeket. Ez a védelem a demóhoz készült. Használj külön helyi adatbázist, kitalált adatokkal.
