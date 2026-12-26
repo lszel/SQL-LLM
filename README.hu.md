@@ -67,9 +67,29 @@ A `SHOW CREATE` az adatbázisban tárolt definíciót mutatja. Próbáld ki a h�
 
 ~~~sql
 SHOW CREATE PROCEDURE double_number;
-CALL double_number(21);  --  42
-CALL double_number(-3);  --  -6
-CALL double_number(0);   --   0
+CALL double_number(21);
+CALL double_number(-3);
+CALL double_number(0);
+~~~
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
+
++-------+
+| 2 * n |
++-------+
+|    -6 |
++-------+
+
++-------+
+| 2 * n |
++-------+
+|     0 |
++-------+
 ~~~
 
 Ha ragaszkodsz hozzá, hogy a 21 megduplázásához másfél milliárd paraméter is hozzászóljon, a hívást is megírathatod a modellel.
@@ -80,6 +100,20 @@ SELECT @llm_last_sql;
 ~~~
 
 Ha a modell a `CALL double_number(21);` utasítást írja, az első eredmény a `42`, a második maga az SQL. A hívás után az eljárás megmarad.
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
+
++-------------------------+
+| @llm_last_sql           |
++-------------------------+
+| CALL double_number(21); |
++-------------------------+
+~~~
 
 ### Ha már nincs rá szükséged
 
@@ -92,6 +126,14 @@ SELECT COUNT(*) AS remaining
 FROM information_schema.routines
 WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
   AND routine_name = 'double_number';
+~~~
+
+~~~text
++-----------+
+| remaining |
++-----------+
+|         0 |
++-----------+
 ~~~
 
 ### Ha előbb megnéznéd, mire készül
@@ -108,6 +150,14 @@ Csak akkor folytasd ugyanabban a kapcsolatban, ha a kód rendben van, és a `dou
 ~~~sql
 CALL run_generated(@sql);
 CALL double_number(21);
+~~~
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
 ~~~
 
 ## ![](docs/images/stripe.svg) Így próbálhatod ki
@@ -164,10 +214,38 @@ Ellenőrizd a modell állapotát. Ha `ready` a válasz, próbáld ki a `double_n
 SELECT status FROM gg_model;
 ~~~
 
+~~~text
++--------+
+| status |
++--------+
+| ready  |
++--------+
+~~~
+
 A végrehajtót a modell nélkül is tesztelheted. A teszt saját, egyedi nevű eljárást hoz létre, kétszer meghívja és törli. A várt eredmények `42`, `-6` és `remaining = 0`. A `double_number` eljárást érintetlenül hagyja.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
+~~~
+
+~~~text
++--------+
+| result |
++--------+
+|     42 |
++--------+
+
++--------+
+| result |
++--------+
+|     -6 |
++--------+
+
++-----------+
+| remaining |
++-----------+
+|         0 |
++-----------+
 ~~~
 
 ## ![](docs/images/stripe.svg) Hány ügyfele van a boltnak?
@@ -218,8 +296,11 @@ SELECT @query;
 ~~~
 
 ~~~text
-@query
-SELECT COUNT(*) FROM orders
++-----------------------------+
+| @query                      |
++-----------------------------+
+| SELECT COUNT(*) FROM orders |
++-----------------------------+
 ~~~
 
 Nézd át a kapott SQL-t, majd futtasd a `shop.run_select()` eljárással.
@@ -229,8 +310,11 @@ CALL shop.run_select(@query);
 ~~~
 
 ~~~text
-COUNT(*)
-7
++----------+
+| COUNT(*) |
++----------+
+|        7 |
++----------+
 ~~~
 
 Megint hét. Béla kétszer rendelt, Gabi egyszer sem. Ha csak a számot ellenőrzöd, a modell a rossz táblát megszámolva is átmehet a vizsgán.
@@ -243,13 +327,17 @@ A következő két, kézzel írt lekérdezéssel a modell nélkül is ellenőriz
 CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY city ORDER BY total DESC, city');
 ~~~
 
-| city | total |
-|---|---:|
-| Budapest | 2 |
-| Szeged | 2 |
-| Eger | 1 |
-| Gyor | 1 |
-| Pecs | 1 |
+~~~text
++----------+-------+
+| city     | total |
++----------+-------+
+| Budapest |     2 |
+| Szeged   |     2 |
+| Eger     |     1 |
+| Gyor     |     1 |
+| Pecs     |     1 |
++----------+-------+
+~~~
 
 ### Kik költöttek a legtöbbet?
 
@@ -259,13 +347,17 @@ A legnagyobb rendelést Anna adta le. Ha viszont összeadod az egyes vásárlók
 CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY revenue DESC LIMIT 5');
 ~~~
 
-| name | revenue |
-|---|---:|
-| Bela | 275.00 |
-| Anna | 250.00 |
-| Csilla | 200.00 |
-| Eszter | 100.00 |
-| David | 50.00 |
+~~~text
++--------+---------+
+| name   | revenue |
++--------+---------+
+| Bela   |  275.00 |
+| Anna   |  250.00 |
+| Csilla |  200.00 |
+| Eszter |  100.00 |
+| David  |   50.00 |
++--------+---------+
+~~~
 
 ### Leállítás
 

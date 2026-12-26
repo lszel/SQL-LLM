@@ -67,9 +67,29 @@ DELIMITER ;
 
 ~~~sql
 SHOW CREATE PROCEDURE double_number;
-CALL double_number(21);  --  42
-CALL double_number(-3);  --  -6
-CALL double_number(0);   --   0
+CALL double_number(21);
+CALL double_number(-3);
+CALL double_number(0);
+~~~
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
+
++-------+
+| 2 * n |
++-------+
+|    -6 |
++-------+
+
++-------+
+| 2 * n |
++-------+
+|     0 |
++-------+
 ~~~
 
 If you’d still like 1.5 billion parameters to weigh in on twice 21, ask the model to write the call as well.
@@ -80,6 +100,20 @@ SELECT @llm_last_sql;
 ~~~
 
 If the model writes `CALL double_number(21);`, the first result is `42` and the second is the SQL itself. The procedure stays in the database.
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
+
++-------------------------+
+| @llm_last_sql           |
++-------------------------+
+| CALL double_number(21); |
++-------------------------+
+~~~
 
 ### When you’re done with the procedure
 
@@ -92,6 +126,14 @@ SELECT COUNT(*) AS remaining
 FROM information_schema.routines
 WHERE routine_schema = 'gguf' AND routine_type = 'PROCEDURE'
   AND routine_name = 'double_number';
+~~~
+
+~~~text
++-----------+
+| remaining |
++-----------+
+|         0 |
++-----------+
 ~~~
 
 ### If you’d rather read the SQL first
@@ -108,6 +150,14 @@ Continue in the same session only if the code looks right and `double_number` do
 ~~~sql
 CALL run_generated(@sql);
 CALL double_number(21);
+~~~
+
+~~~text
++-------+
+| 2 * n |
++-------+
+|    42 |
++-------+
 ~~~
 
 ## ![](docs/images/stripe.svg) Try it locally
@@ -164,10 +214,38 @@ Check the model status. Once it says `ready`, try the `double_number` example. I
 SELECT status FROM gg_model;
 ~~~
 
+~~~text
++--------+
+| status |
++--------+
+| ready  |
++--------+
+~~~
+
 To test execution without the model, run the script below. It creates a uniquely named procedure, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`. It leaves `double_number` alone.
 
 ~~~sql
 SOURCE /project/tests/run-prompt.sql
+~~~
+
+~~~text
++--------+
+| result |
++--------+
+|     42 |
++--------+
+
++--------+
+| result |
++--------+
+|     -6 |
++--------+
+
++-----------+
+| remaining |
++-----------+
+|         0 |
++-----------+
 ~~~
 
 ## ![](docs/images/stripe.svg) How many customers does the shop have?
@@ -218,8 +296,11 @@ SELECT @query;
 ~~~
 
 ~~~text
-@query
-SELECT COUNT(*) FROM orders
++-----------------------------+
+| @query                      |
++-----------------------------+
+| SELECT COUNT(*) FROM orders |
++-----------------------------+
 ~~~
 
 Review the generated SQL, then run it through the shop’s read-only procedure.
@@ -229,8 +310,11 @@ CALL shop.run_select(@query);
 ~~~
 
 ~~~text
-COUNT(*)
-7
++----------+
+| COUNT(*) |
++----------+
+|        7 |
++----------+
 ~~~
 
 Seven again. Bela ordered twice and Gabi never ordered. If you only check the number, the model can count the wrong table and still get full marks.
@@ -243,13 +327,17 @@ Use these two hand-written queries to check the shop data without waiting for th
 CALL shop.run_select('SELECT city, COUNT(*) AS total FROM customers GROUP BY city ORDER BY total DESC, city');
 ~~~
 
-| city | total |
-|---|---:|
-| Budapest | 2 |
-| Szeged | 2 |
-| Eger | 1 |
-| Gyor | 1 |
-| Pecs | 1 |
+~~~text
++----------+-------+
+| city     | total |
++----------+-------+
+| Budapest |     2 |
+| Szeged   |     2 |
+| Eger     |     1 |
+| Gyor     |     1 |
+| Pecs     |     1 |
++----------+-------+
+~~~
 
 ### Who spent the most?
 
@@ -259,13 +347,17 @@ Anna placed the largest single order. Add up each customer’s orders, though, a
 CALL shop.run_select('SELECT c.name, SUM(o.amount) AS revenue FROM customers c JOIN orders o ON o.customer_id=c.id GROUP BY c.id,c.name ORDER BY revenue DESC LIMIT 5');
 ~~~
 
-| name | revenue |
-|---|---:|
-| Bela | 275.00 |
-| Anna | 250.00 |
-| Csilla | 200.00 |
-| Eszter | 100.00 |
-| David | 50.00 |
+~~~text
++--------+---------+
+| name   | revenue |
++--------+---------+
+| Bela   |  275.00 |
+| Anna   |  250.00 |
+| Csilla |  200.00 |
+| Eszter |  100.00 |
+| David  |   50.00 |
++--------+---------+
+~~~
 
 ### Shutting down
 
