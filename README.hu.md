@@ -11,9 +11,9 @@ Mi lenne, ha egy adatbázisban nyelvi modellt futtatnék?<br>
 Mi lenne, ha ezzel a modellel SQL-t íratnék?<br>
 **És mi lenne, ha az adatbázis így saját magát is átírhatná?**
 
-A `SELECT llm(...)` még csak megmutatta, milyen kódot írna a modell. Aztán megírtam a `run_prompt()` eljárást, hogy a MariaDB kérdés nélkül végre is hajtsa, amit a modell kitalál. A hetvenes évek sci-fijeiben nagyjából itt szólal meg az első sziréna.
+**Fogd meg a söröm!**
 
-Fogd meg a söröm!
+A `SELECT llm(...)` még csak megmutatta, milyen kódot írna a modell. Aztán megírtam a `run_prompt()` eljárást, hogy a MariaDB kérdés nélkül végre is hajtsa, amit a modell kitalál. A hetvenes évek sci-fijeiben nagyjából itt szólal meg az első sziréna.
 
 ## ![](docs/images/stripe.svg) A demó SQL-parancsai
 

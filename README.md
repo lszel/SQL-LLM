@@ -11,9 +11,9 @@ What if I ran a language model inside a database?<br>
 What if I asked it to write SQL?<br>
 **And what if the database could use that SQL to rewrite itself?**
 
-With `SELECT llm(...)`, I could see the code the model would write. Then I wrote `run_prompt()` so MariaDB would execute whatever the model came up with, no questions asked. In a 1970s sci-fi movie, this is about when the first siren goes off.
+**Hold my beer.**
 
-Hold my beer.
+With `SELECT llm(...)`, I could see the code the model would write. Then I wrote `run_prompt()` so MariaDB would execute whatever the model came up with, no questions asked. In a 1970s sci-fi movie, this is about when the first siren goes off.
 
 ## ![](docs/images/stripe.svg) SQL command reference
 
