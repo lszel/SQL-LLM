@@ -4,6 +4,13 @@ query() {
   mariadb -h decoder -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" gguf -e "$1"
 }
 state=$(mariadb -N -h decoder -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" gguf -e "SELECT status FROM gg_model WHERE id=1")
+runners=$(mariadb -N -h decoder -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" gguf -e "
+  SELECT COUNT(*) FROM information_schema.routines
+  WHERE routine_schema='gguf' AND routine_type='PROCEDURE'
+    AND routine_name IN ('run_generated','run_prompt')")
+if [ "$runners" != 2 ]; then
+  mariadb -h decoder -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" gguf < /project/sql/run-prompt.sql
+fi
 if [ "$state" = ready ]; then
   echo "Model already prepared."
   exit 0

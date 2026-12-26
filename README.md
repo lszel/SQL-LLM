@@ -13,7 +13,46 @@ What if I asked that model to write SQL?<br>
 
 Hold my beer.
 
-## ![](docs/images/stripe.svg) A stored procedure from a single SELECT
+With `SELECT llm(...)`, I get the code back. With `CALL run_prompt(...)`, I let MariaDB run whatever SQL the model writes, right away. One prompt can leave me with a real stored procedure I can call again tomorrow. I think this is where the engineer on the poster started to worry.
+
+## ![](docs/images/stripe.svg) Three prompts, one stored procedure
+
+**Use an isolated, disposable database.** `run_prompt()` runs the model’s SQL with your privileges, without approval or an operation filter. A misunderstood request can delete data. To review the code first, use `SELECT llm(...)` and run the reviewed SQL yourself. Calling `run_prompt()` would generate a fresh answer.
+
+First, ask the model to write a procedure that adds 17 and 25. Once created, the procedure stays in the database. You’ll have to wait a little longer for 42.
+
+~~~sql
+CALL run_prompt('Write a MariaDB stored procedure named add_numbers with no parameters that returns the sum of 17 and 25 using SELECT.');
+~~~
+
+Now ask the model to call the procedure. You can even do this in a new session.
+
+~~~sql
+CALL run_prompt('Call the stored procedure add_numbers with no arguments. Return only the CALL statement.');
+~~~
+
+~~~text
+result
+42
+~~~
+
+In the test, the model wrote `CALL add_numbers();`. The stored procedure returned **42**. Next time you want the sum, you can call the procedure directly. All 1.5 billion parameters can take a coffee break.
+
+To inspect the last model response, run this in the same session.
+
+~~~sql
+SELECT @llm_last_sql;
+~~~
+
+**Run the next example only when you’re done with the procedure.** The demo never drops it automatically.
+
+~~~sql
+CALL run_prompt('Drop the stored procedure add_numbers. Return only the DROP PROCEDURE statement.');
+~~~
+
+The model writes the SQL on each call, so it can get the name or even the operation wrong. [run_generated()](sql/run-prompt.sql) strips optional Markdown fences and client-side `DELIMITER` lines. MariaDB then runs one complete statement with `EXECUTE IMMEDIATE`. A `CREATE PROCEDURE` with a `BEGIN … END` body counts as one statement.
+
+## ![](docs/images/stripe.svg) If you want to see the code first
 
 If all you need is twice 21, `SELECT 21 * 2;` will do. But if you happen to have 1.5 billion parameters lying around, ask the model to write a stored procedure.
 
@@ -96,7 +135,13 @@ The helpers stop after 40 minutes. Run `docker compose up -d --wait` again to br
 
 ### 3. Try the model
 
-At the MariaDB prompt, run `SELECT status FROM gg_model;`. Once it says `ready`, paste the `SELECT llm(...)` example near the top of this page to see how the model handles the doubling exercise. For the shop demo, inspect the schema and run both tests.
+At the MariaDB prompt, run `SELECT status FROM gg_model;`. Once it says `ready`, you can try the examples above. To check the executor without calling the model, run the test below. It creates a procedure of its own, calls it twice and drops it. Expect `42`, `-6` and `remaining = 0`.
+
+~~~sql
+SOURCE /project/tests/run-prompt.sql
+~~~
+
+The shop demo uses a separate path. Its `ask_db()` procedure accepts only a checked `SELECT`. That restriction does not apply to `run_prompt()`.
 
 ~~~sql
 SELECT shop.db_schema();
