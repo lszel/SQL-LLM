@@ -2,11 +2,16 @@
 
 [Magyarul 🇭🇺](README.hu.md)
 
-**I run a language model with 1.5 billion parameters natively in SQL, right inside MariaDB.** When I type `SELECT llm('…');`, I use SQL routines for everything from tokenization and matrix multiplication to attention and next-token selection. My question stays in the database. I run the whole thing on a CPU without Python, a GPU or a separate inference server.
+**A language model with 1.5 billion parameters running natively in SQL, right inside MariaDB.**
 
-What if I could run a language model inside a database? What if I asked it to write SQL? **And what if the database could use that SQL to rewrite itself?**
+When I run `SELECT llm('…');`, SQL routines handle everything from tokenizing the text and multiplying matrices to computing attention weights and picking the next token. No GPU, no Python, no model server. Just plain SQL.
 
-I got the first two working. For the third, all I have so far is a movie poster. The engineer has both hands in the air. The typing continues.
+I asked myself three questions.<br>
+What if I ran a language model inside a database?<br>
+What if I asked that model to write SQL?<br>
+**And what if the database could use that SQL to rewrite itself?**
+
+Hold my beer.
 
 ## ![](docs/images/stripe.svg) A stored procedure from a single SELECT
 

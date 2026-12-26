@@ -2,11 +2,16 @@
 
 [English](README.md)
 
-**Egy másfél milliárd paraméteres nyelvi modellt futtatok natívan, SQL-ben, a MariaDB-n belül.** Amikor kiadom a `SELECT llm('…');` parancsot, a szöveg tokenekre bontásától a mátrixműveleteken és a figyelmi súlyok kiszámításán át a következő token kiválasztásáig mindent SQL-rutinokra bízok. A kérdésem az adatbázisban marad. Az egészet CPU-n futtatom, Python, GPU és külön modellszerver nélkül.
+**Egy másfél milliárd paraméteres nyelvi modell natívan, SQL-ben, a MariaDB-n belül.**
 
-Mi lenne, ha egy adatbázisban nyelvi modellt futtatnék? Mi lenne, ha ezzel a modellel SQL-t íratnék? **És mi lenne, ha az adatbázis így saját magát is átírhatná?**
+Amikor kiadom a `SELECT llm('…');` parancsot, a szöveg tokenekre bontásától a mátrixműveleteken és a figyelmi súlyok kiszámításán át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs modellszerver. Csak tiszta, natív SQL.
 
-Az első kettőt megcsináltam. A harmadikhoz egyelőre csak a filmplakát készült el. A mérnök már mindkét kezét felemelte, de a gépelés folytatódik.
+Három kérdést tettem fel magamnak.<br>
+Mi lenne, ha egy adatbázisban nyelvi modellt futtatnék?<br>
+Mi lenne, ha ezzel a modellel SQL-t íratnék?<br>
+**És mi lenne, ha az adatbázis így saját magát is átírhatná?**
+
+Fogd meg a söröm!
 
 ## ![](docs/images/stripe.svg) Tárolt eljárás egyetlen SELECT-ből
 
