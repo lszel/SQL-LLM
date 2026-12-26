@@ -253,4 +253,4 @@ Because the model was trained on SQLite, MariaDB may reject the generated SQL. E
 
 [`shop.run_select()`](sql/08-shop.sql) only checks whether the query meets the demo’s execution rules. It runs a single `SELECT` with the privileges of a locked, read-only account. The filter rejects comments, string literals and subqueries, among other things, and accepts only explicitly allowed functions.
 
-`run_prompt()` bypasses this filter and executes the generated SQL with the caller’s privileges. The demo’s `neural` account can modify the model database itself. For this reason, run the demo on a separate local MariaDB instance using only sample data.
+[`run_prompt()`](sql/run-prompt.sql) bypasses this filter and executes the generated SQL with the caller’s privileges. The demo’s `neural` account can modify the model database itself. For this reason, run the demo on a separate local MariaDB instance using only sample data.

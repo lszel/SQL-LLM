@@ -253,4 +253,4 @@ Mivel a modellt SQLite-ra tanították, a generált SQL-t a MariaDB nem mindig t
 
 A [`shop.run_select()`](sql/08-shop.sql) csak azt ellenőrzi, hogy a lekérdezés megfelel-e a demó végrehajtási szabályainak. Egyetlen `SELECT` utasítást futtat egy zárolt, csak olvasásra jogosult fiók nevében. A szűrő többek között a megjegyzéseket, a szövegkonstansokat és az allekérdezéseket is elutasítja, és csak előre engedélyezett függvényeket fogad el.
 
-A `run_prompt()` ezt a szűrőt megkerülve, a hívó jogosultságaival hajtja végre a modell által írt SQL-t. A demóhoz tartozó `neural` fiók a modell adatbázisát is módosíthatja. Ezért a demót külön, helyi MariaDB-példányon, kizárólag mintaadatokkal futtasd.
+A [`run_prompt()`](sql/run-prompt.sql) ezt a szűrőt megkerülve, a hívó jogosultságaival hajtja végre a modell által írt SQL-t. A demóhoz tartozó `neural` fiók a modell adatbázisát is módosíthatja. Ezért a demót külön, helyi MariaDB-példányon, kizárólag mintaadatokkal futtasd.
