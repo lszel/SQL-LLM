@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="466" viewBox="0 0 1040 466" role="img">
+<title>Program architecture</title>
+<defs>
+<marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0 0L10 5L0 10Z" fill="#ffab52"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1040" height="466" rx="10" fill="#111522" stroke="none" stroke-width="2"/>
+<text x="28" y="40" font-size="20" letter-spacing="1.5" fill="#ffbc65" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">DOCKER COMPOSE</text>
+<rect x="24" y="68" width="295" height="94" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="171.5" y="105" font-size="24" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">model-cache</text>
+<text x="171.5" y="139" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Text2SQL-Q8_0.gguf</text>
+<rect x="24" y="302" width="295" height="94" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="171.5" y="339" font-size="24" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">decoder-vector</text>
+<text x="171.5" y="373" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">InnoDB</text>
+<rect x="388" y="66" width="628" height="334" rx="10" fill="#422421" stroke="#9e5533" stroke-width="2"/>
+<text x="414" y="105" font-size="25" fill="#ffbc65" text-anchor="start" font-family="Consolas, monospace" font-weight="bold">decoder  /  MariaDB 11.8</text>
+<rect x="413" y="133" width="273" height="94" rx="10" fill="#222837" stroke="none" stroke-width="2"/>
+<text x="549.5" y="170" font-size="24" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">gguf</text>
+<text x="549.5" y="204" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Graph and weights</text>
+<rect x="717" y="133" width="273" height="94" rx="10" fill="#222837" stroke="none" stroke-width="2"/>
+<text x="853.5" y="170" font-size="24" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">shop</text>
+<text x="853.5" y="204" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">5 sample tables</text>
+<rect x="413" y="281" width="577" height="94" rx="10" fill="#193d2b" stroke="#71cb56" stroke-width="2"/>
+<text x="701.5" y="318" font-size="19" fill="#a1f96a" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">ask_db()   →   llm()   →   shop.run_select()</text>
+<text x="701.5" y="352" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">SQL generation and restricted execution</text>
+<path d="M319 115H354V177H411" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M389 349H321" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M548 280V229" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M854 280V229" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<rect x="24" y="184" width="295" height="94" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="171.5" y="221" font-size="24" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">workers</text>
+<text x="171.5" y="255" font-size="19" fill="#f7dec2" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Import and 15 helpers</text>
+<path d="M172 184V164" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M319 231H352V253H445V279" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<text x="25" y="443" font-size="21" fill="#fff6e8" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">MariaDB runs the model. The workers container opens the connections.</text>
+</svg>

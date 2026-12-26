@@ -1,0 +1,4 @@
+/.archive/
+/decoder-data/
+/gguf-data/
+.env

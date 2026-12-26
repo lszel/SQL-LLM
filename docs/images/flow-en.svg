@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="338" viewBox="0 0 1040 338" role="img">
+<title>From question to result</title>
+<defs>
+<marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0 0L10 5L0 10Z" fill="#ffab52"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1040" height="338" rx="10" fill="#111522" stroke="none" stroke-width="2"/>
+<text x="28" y="40" font-size="20" letter-spacing="1.5" fill="#ffbc65" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">SQL-LLM   /   QUERY FLOW</text>
+<path d="M330 116H366" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M672 116H708" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M862 170V206" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M710 260H674" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<path d="M368 260H332" stroke="#ffab52" fill="none" stroke-width="3" marker-end="url(#end)"/>
+<rect x="26" y="64" width="304" height="104" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="44" y="97" font-size="18" fill="#ffab52" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">01</text>
+<text x="82" y="98" font-size="21" fill="#f7dec2" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Question</text>
+<text x="178" y="142" font-size="23" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">ask_db()</text>
+<rect x="368" y="64" width="304" height="104" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="386" y="97" font-size="18" fill="#ffab52" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">02</text>
+<text x="424" y="98" font-size="21" fill="#f7dec2" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Schema + question</text>
+<text x="520" y="142" font-size="23" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">sql_prompt()</text>
+<rect x="710" y="64" width="304" height="104" rx="10" fill="#692d20" stroke="none" stroke-width="2"/>
+<text x="728" y="97" font-size="18" fill="#ffab52" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">03</text>
+<text x="766" y="98" font-size="21" fill="#f7dec2" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">SQL generation</text>
+<text x="862" y="142" font-size="23" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">llm()</text>
+<rect x="26" y="208" width="304" height="104" rx="10" fill="#193d2b" stroke="#71cb56" stroke-width="2"/>
+<text x="44" y="241" font-size="18" fill="#a1f96a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">06</text>
+<text x="82" y="242" font-size="21" fill="#a1f96a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">Result</text>
+<text x="178" y="286" font-size="23" fill="#a1f96a" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">COUNT(*) = 7</text>
+<rect x="368" y="208" width="304" height="104" rx="10" fill="#222837" stroke="none" stroke-width="2"/>
+<text x="386" y="241" font-size="18" fill="#ffab52" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">05</text>
+<text x="424" y="242" font-size="21" fill="#f7dec2" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Validation</text>
+<text x="520" y="286" font-size="23" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">shop.run_select()</text>
+<rect x="710" y="208" width="304" height="104" rx="10" fill="#222837" stroke="none" stroke-width="2"/>
+<text x="728" y="241" font-size="18" fill="#ffab52" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="bold">04</text>
+<text x="766" y="242" font-size="21" fill="#f7dec2" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-weight="normal">Proposed SQL</text>
+<text x="862" y="286" font-size="23" fill="#fff6e8" text-anchor="middle" font-family="Consolas, monospace" font-weight="bold">SELECT COUNT(*) …</text>
+</svg>

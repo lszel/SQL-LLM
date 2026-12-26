@@ -1,0 +1,54 @@
+name: sql-text2sql
+services:
+  decoder:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: gguf
+      MARIADB_USER: neural
+      MARIADB_PASSWORD: ${DB_PASSWORD:-local-neural}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_ROOT_HOST: localhost
+    command: --transaction-isolation=READ-COMMITTED --innodb-buffer-pool-size=${DECODER_POOL:-16G} --innodb-log-file-size=1G --group-concat-max-len=1048576 --secure-file-priv=/models --max-allowed-packet=64M
+    ports:
+      - "127.0.0.1:${DECODER_PORT:-3311}:3306"
+    volumes:
+      - decoder-vector:/var/lib/mysql
+      - model-cache:/models:ro
+      - ./sql:/project/sql:ro
+      - ./tests:/project/tests:ro
+      - ./scripts/init.sh:/docker-entrypoint-initdb.d/gguf.sh:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 4s
+      retries: 720
+  workers:
+    build: ./scripts
+    depends_on:
+      decoder:
+        condition: service_healthy
+    environment:
+      MARIADB_USER: neural
+      MARIADB_PASSWORD: ${DB_PASSWORD:-local-neural}
+    volumes:
+      - model-cache:/models
+      - ./sql:/project/sql:ro
+      - ./scripts:/project/scripts:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        sh /project/scripts/prepare.sh
+        exec sh /project/scripts/lanes.sh 16 2400
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mariadb -h decoder -N -u"$$MARIADB_USER" -p"$$MARIADB_PASSWORD" gguf
+          -e "SELECT COUNT(*) FROM seq_1_to_15 WHERE IS_USED_LOCK(CONCAT('gguf.lane.',seq)) IS NOT NULL"
+          | grep -qx 15
+      interval: 5s
+      timeout: 4s
+      retries: 720
+volumes:
+  decoder-vector:
+  model-cache:
