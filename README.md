@@ -181,11 +181,17 @@ CALL ask_db('How many customers are there?');
 ~~~
 
 ~~~text
-generated_sql
-SELECT COUNT(*) FROM customers
++--------------------------------+
+| generated_sql                  |
++--------------------------------+
+| SELECT COUNT(*) FROM customers |
++--------------------------------+
 
-COUNT(*)
-7
++----------+
+| COUNT(*) |
++----------+
+|        7 |
++----------+
 ~~~
 
 ![How a question becomes a checked SELECT and a result](docs/images/flow-en.svg)

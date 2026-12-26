@@ -181,11 +181,17 @@ CALL ask_db('How many customers are there?');
 ~~~
 
 ~~~text
-generated_sql
-SELECT COUNT(*) FROM customers
++--------------------------------+
+| generated_sql                  |
++--------------------------------+
+| SELECT COUNT(*) FROM customers |
++--------------------------------+
 
-COUNT(*)
-7
++----------+
+| COUNT(*) |
++----------+
+|        7 |
++----------+
 ~~~
 
 ![A kérdéstől a séma és a modell segítségével a jóváhagyott SELECT eredményéig](docs/images/flow-hu.svg)
