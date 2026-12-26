@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Megkértem a MariaDB-t, hogy írjon magának egy tárolt eljárást. Aztán megkértem, hogy futtassa is le. A válasz 42 volt.**
+**Megkértem a MariaDB-t, hogy írjon magának egy tárolt eljárást. Aztán megkértem, hogy futtassa is le.**
 
 A mutatványhoz egy másfél milliárd paraméteres nyelvi modellt futtatok **natívan, SQL-ben, a MariaDB-n belül**. A szöveg tokenekre bontásától az attention mechanizmuson át a következő token kiválasztásáig mindent SQL-rutinok végeznek. Nincs GPU, nincs Python, nincs külön modellszerver.
 

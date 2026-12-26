@@ -2,7 +2,7 @@
 
 [Magyarul 🇭🇺](README.hu.md)
 
-**I asked MariaDB to write itself a stored procedure. Then I asked it to run it. The answer was 42.**
+**I asked MariaDB to write itself a stored procedure. Then I asked it to run it.**
 
 I’m running a language model with 1.5 billion parameters **natively in SQL, right inside MariaDB**. SQL routines handle everything from tokenization and attention to picking the next token. No GPU, no Python, no separate model server.
 
